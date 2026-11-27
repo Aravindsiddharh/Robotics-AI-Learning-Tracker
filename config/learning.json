@@ -1,0 +1,16 @@
+{
+  "start_date": "2026-12-01",
+  "timezone": "Asia/Kolkata",
+  "tracks": [
+    {"id":"fleet","name":"Multi-robot fleet — Jazzy migration","status":"active","minutes":90},
+    {"id":"ml","name":"Machine Learning","status":"active","minutes":60},
+    {"id":"robotics","name":"Robotics — Coursera","status":"active","minutes":45},
+    {"id":"math","name":"Mathematics for ML — Coursera","status":"active","minutes":30},
+    {"id":"isaac","name":"Isaac Sim Self-Driving Car","status":"active","minutes":240,"start":"2026-12-01","end":"2026-12-13","weekdays":[0,1,2,3,4],"time":"14:30–18:30 IST"},
+    {"id":"git","name":"GitHub documentation","status":"active","minutes":15},
+    {"id":"dl","name":"Deep Learning","status":"blocked","prerequisite":"ml","minutes":60},
+    {"id":"sdc","name":"Self-Driving Cars Specialization — Coursera","status":"backlog","minutes":60},
+    {"id":"cv","name":"OpenCV and Computer Vision","status":"backlog","minutes":60},
+    {"id":"vision","name":"Vision-based robotics projects","status":"backlog","minutes":60}
+  ]
+}
