@@ -1,21 +1,50 @@
+
 name: Daily learning tasks
+
 on:
   schedule:
     - cron: '30 1 * * *' # 07:00 IST
+
   workflow_dispatch:
+    inputs:
+      test_date:
+        description: 'Optional test date (YYYY-MM-DD)'
+        required: false
+        type: string
+        default: ''
+
 permissions:
   contents: read
   issues: write
+
 concurrency:
   group: daily-learning
   cancel-in-progress: false
+
 jobs:
   daily:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Generate daily issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: python3 scripts/daily.py --publish --repo "$GH_REPO"
+          TEST_DATE: ${{ inputs.test_date }}
+
+        run: |
+          if [ -n "$TEST_DATE" ]; then
+            python3 scripts/daily.py \
+              --date "$TEST_DATE" \
+              --publish \
+              --test \
+              --repo "$GH_REPO"
+          else
+            python3 scripts/daily.py \
+              --publish \
+              --repo "$GH_REPO"
+          fi
+
