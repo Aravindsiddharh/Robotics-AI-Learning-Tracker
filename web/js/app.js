@@ -570,7 +570,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
         currentPage = button.dataset.page;
         window.scrollTo(0, 0);
-        
+
         document.querySelectorAll("[data-page]")
             .forEach(item => {
 
