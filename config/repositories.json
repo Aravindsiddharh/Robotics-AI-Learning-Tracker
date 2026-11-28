@@ -1,0 +1,39 @@
+
+{
+    "owner": "Aravindsiddharh",
+    "author": "Aravindsiddharh",
+    "timezone": "Asia/Kolkata",
+    "start_date": "2026-12-01",
+    "repositories": [
+        {
+            "name": "Multi-kind-Robot-system",
+            "track": "fleet",
+            "branches": ["main", "humble"],
+            "enabled": true
+        },
+        {
+            "name": "isaac-sim-Self-Driving-Car-pkg",
+            "track": "isaac",
+            "branches": ["main"],
+            "enabled": true
+        },
+        {
+            "name": "Linear-Regression",
+            "track": "ml",
+            "branches": ["main"],
+            "enabled": true
+        },
+        {
+            "name": "Logistic-Regression",
+            "track": "ml",
+            "branches": ["main"],
+            "enabled": true
+        },
+        {
+            "name": "Artificial-Intelligence",
+            "track": "ai",
+            "branches": ["main"],
+            "enabled": true
+        }
+    ]
+}

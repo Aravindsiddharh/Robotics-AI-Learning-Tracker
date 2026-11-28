@@ -1,0 +1,57 @@
+
+name: Track technical repository commits
+
+on:
+  schedule:
+    # 10:15 PM IST
+    - cron: '45 16 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: learning-progress
+  cancel-in-progress: false
+
+jobs:
+
+  commits:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Run unit tests
+        run: |
+          python3 -m unittest discover -s tests -v
+
+      - name: Collect technical commits
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/commits.py --save
+
+      - name: Save commit statistics
+        run: |
+          git config user.name "github-actions[bot]"
+
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/commits.json
+
+          if git diff --cached --quiet; then
+            echo "No commit statistics changes."
+          else
+            git commit -m "chore: update technical commit statistics"
+            git pull --rebase origin main
+            git push origin main
+          fi

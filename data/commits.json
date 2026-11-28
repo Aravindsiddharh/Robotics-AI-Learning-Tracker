@@ -1,0 +1,18 @@
+{
+    "start_date": "2026-12-01",
+    "tracked_repositories": 5,
+    "summary": {
+        "total_commits": 0,
+        "active_repositories": 0,
+        "active_development_days": 0,
+        "commits_today": 0,
+        "commits_this_week": 0,
+        "commits_this_month": 0,
+        "by_repository": {},
+        "by_track": {},
+        "by_day": {},
+        "by_week": {},
+        "by_month": {}
+    },
+    "commits": []
+}
