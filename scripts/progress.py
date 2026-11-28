@@ -102,7 +102,30 @@ def parse_issue(issue):
 
     # Count only the learning target checkboxes
     targets = body.split("## Daily report", 1)[0]
+    task_details = []
 
+    for match in re.finditer(
+        r"^[ \t]*-\s+\[([ xX])\][ \t]+(.+)$",
+        targets,
+        re.MULTILINE
+    ):
+
+        checked, description = match.groups()
+
+        duration = re.search(
+            r"(\d+)\s*(?:minutes|min)\b",
+            description,
+            re.IGNORECASE
+        )
+
+        task_details.append({
+            "description": description.strip(),
+            "completed": checked.lower() == "x",
+            "planned_minutes": (
+                int(duration.group(1))
+                if duration else None
+            )
+        })
     completed = len(
         re.findall(
             r"^\s*-\s+\[[xX]\]\s+",
@@ -162,7 +185,8 @@ def parse_issue(issue):
         "total_tasks": total,
         "completion_percentage": percentage,
         "planned_minutes": planned_minutes,
-        "actual_minutes": actual_minutes
+        "actual_minutes": actual_minutes,
+        "tasks": task_details
     }
 
 

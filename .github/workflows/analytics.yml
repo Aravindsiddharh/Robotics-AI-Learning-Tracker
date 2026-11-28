@@ -1,0 +1,75 @@
+
+name: Generate learning analytics
+
+on:
+  schedule:
+    # 10:30 PM IST
+    - cron: '0 17 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: learning-progress
+  cancel-in-progress: false
+
+jobs:
+
+  analytics:
+
+    if: github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Run unit tests
+        run: |
+          python3 -m unittest discover -s tests -v
+
+      - name: Refresh learning progress
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 scripts/progress.py \
+            --repo "$GH_REPO" \
+            --save
+
+      - name: Refresh technical commit statistics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/commits.py --save
+
+      - name: Generate unified analytics
+        run: |
+          python3 scripts/analytics.py --save
+
+      - name: Commit analytics data
+        run: |
+          git config user.name "github-actions[bot]"
+
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/progress.json \
+                  data/commits.json \
+                  data/analytics.json
+
+          if git diff --cached --quiet; then
+            echo "No analytics changes."
+          else
+            git commit -m "chore: update learning analytics"
+            git pull --rebase origin main
+            git push origin main
+          fi

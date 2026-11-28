@@ -1,24 +1,25 @@
-## v1.5.0 - 2026-11-28
+## v1.6.0 - 2026-11-28
 
 ### Added
-- Cross-repository technical commit tracking.
-- Configurable repository and branch management.
-- GitHub author-based commit filtering.
-- Duplicate commit prevention across branches.
-- UTC to IST timestamp conversion.
-- Daily, weekly and monthly commit statistics.
-- Repository-wise and learning-track-wise statistics.
-- Historical preview mode.
-- Automated commit tracking at 10:15 PM IST.
-- Seven commit tracking unit tests.
+- Unified learning performance analytics engine.
+- Subject-wise task completion statistics.
+- Learning consistency and streak calculations.
+- Study duration and schedule adherence analytics.
+- Pending task backlog tracking.
+- Combined daily learning and technical activity.
+- Data quality monitoring.
+- Structured analytics.json data storage.
+- Automated analytics refresh at 10:30 PM IST.
+- Historical cloud commit preview mode.
+- Eleven new analytics unit tests.
+
+### Improved
+- Extended progress parser with individual task details.
+- Independent refresh of progress and commit data.
+- Safe handling of missing study duration reports.
+- Prevention of historical preview data contamination.
 
 ### Verified
-- Successful retrieval of 29 historical commits.
-- API access to five public repositories.
-- Multi-branch commit retrieval.
-- All seven commit tracking unit tests passed.
-
-### Security
-- No additional personal access token required
-  for the configured public repositories.
-- Technical repositories are accessed read-only.
+- All 30 local unit tests passed.
+- Successful local analytics JSON generation.
+- Backward compatibility with existing reporting modules.
