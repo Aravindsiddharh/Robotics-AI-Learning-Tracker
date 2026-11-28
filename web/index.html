@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Robotics & AI Learning Hub</title>
+
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>Robotics & AI</h2>
+            <p>Learning Management Hub</p>
+        </div>
+
+        <nav id="navigation">
+            <button data-page="overview" class="active">
+                Overview
+            </button>
+
+            <button data-page="learning">
+                Learning Tracks
+            </button>
+
+            <button data-page="development">
+                Development
+            </button>
+
+            <button data-page="calendar">
+                Daily Activity
+            </button>
+
+            <button data-page="backlog">
+                Backlog
+            </button>
+
+            <button data-page="reports">
+                Reports
+            </button>
+
+            <button data-page="settings">
+                Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="https://github.com/users/Aravindsiddharh/projects/1"
+               target="_blank" rel="noopener noreferrer">
+                Learning Management Board
+            </a>
+
+            <a href="https://github.com/Aravindsiddharh/Robotics-AI-Learning-Tracker"
+               target="_blank" rel="noopener noreferrer">
+                GitHub Repository
+            </a>
+
+            <p>Version 2.0.0</p>
+        </div>
+
+    </aside>
+
+    <main>
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="page-title">Overview</h1>
+                <p id="last-updated">Loading data...</p>
+            </div>
+
+            <div class="controls">
+
+                <select id="period" aria-label="Date range">
+                    <option value="all">All time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This week</option>
+                    <option value="month">This month</option>
+                </select>
+
+                <button id="refresh" type="button">
+                    Refresh
+                </button>
+
+                <button id="theme-toggle" type="button">
+                    Light mode
+                </button>
+
+            </div>
+
+        </header>
+
+        <div id="notice" role="status"></div>
+
+        <section id="content" aria-live="polite">
+            Loading dashboard...
+        </section>
+
+        <footer class="main-footer">
+            Robotics & AI Learning Management System
+        </footer>
+
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>

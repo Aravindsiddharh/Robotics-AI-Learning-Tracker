@@ -1,0 +1,311 @@
+
+export async function loadData() {
+
+    const paths = {
+        analytics: "../data/analytics.json",
+        progress: "../data/progress.json",
+        commits: "../data/commits.json",
+        learning: "../config/learning.json",
+        repositories: "../config/repositories.json"
+    };
+
+    const entries = await Promise.all(
+
+        Object.entries(paths).map(async ([key, path]) => {
+
+            const response = await fetch(path, {
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    `${path}: HTTP ${response.status}`
+                );
+            }
+
+            return [key, await response.json()];
+        })
+    );
+
+    return Object.fromEntries(entries);
+}
+
+
+export function todayInTimezone(timezone) {
+
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+
+    const values = Object.fromEntries(
+        parts.map(part => [part.type, part.value])
+    );
+
+    return `${values.year}-${values.month}-${values.day}`;
+}
+
+
+export function getDateRange(period, today, startDate) {
+
+    let start = startDate;
+
+    if (period === "today") {
+        start = today;
+    }
+
+    if (period === "week") {
+
+        const date = new Date(`${today}T00:00:00Z`);
+
+        const day = date.getUTCDay();
+
+        date.setUTCDate(
+            date.getUTCDate() - ((day + 6) % 7)
+        );
+
+        start = date.toISOString().slice(0, 10);
+    }
+
+    if (period === "month") {
+        start = `${today.slice(0, 7)}-01`;
+    }
+
+    if (start < startDate) {
+        start = startDate;
+    }
+
+    return { start, end: today };
+}
+
+
+export function classifyTask(description) {
+
+    const text = description.toLowerCase();
+
+    const rules = [
+        ["math", ["mathematics", "math for ml"]],
+        ["isaac", ["isaac"]],
+        ["fleet", ["fleet", "multi-robot",
+                   "multi robot", "jazzy", "humble"]],
+        ["dl", ["deep learning"]],
+        ["ml", ["machine learning", "regression"]],
+        ["robotics", ["robotics"]],
+        ["sdc", ["self-driving", "self driving"]],
+        ["cv", ["opencv"]],
+        ["vision", ["computer vision", "vision"]],
+        ["git", ["github", "git documentation"]],
+        ["review", ["weekly review", "revision"]],
+        ["rest", ["rest", "catch-up", "catch up"]]
+    ];
+
+    for (const [track, keywords] of rules) {
+
+        if (keywords.some(word => text.includes(word))) {
+            return track;
+        }
+    }
+
+    return "other";
+}
+
+
+export function percentage(value, total) {
+
+    return total > 0
+        ? (value / total) * 100
+        : null;
+}
+
+
+export function filterData(
+    data,
+    period,
+    today = todayInTimezone(data.learning.timezone)
+) {
+
+    const range = getDateRange(
+        period,
+        today,
+        data.learning.start_date
+    );
+
+    const withinRange = record =>
+        record.date >= range.start &&
+        record.date <= range.end;
+
+    const records = (
+        data.progress.daily_records || []
+    ).filter(withinRange);
+
+    const commits = (
+        data.commits.commits || []
+    ).filter(withinRange);
+
+    const completed = records.reduce(
+        (sum, r) => sum + r.completed_tasks, 0
+    );
+
+    const total = records.reduce(
+        (sum, r) => sum + r.total_tasks, 0
+    );
+
+    const planned = records.reduce(
+        (sum, r) => sum + r.planned_minutes, 0
+    );
+
+    const reported = records.filter(
+        r => r.actual_minutes != null
+    );
+
+    const actual = reported.reduce(
+        (sum, r) => sum + r.actual_minutes, 0
+    );
+
+    const reportedPlanned = reported.reduce(
+        (sum, r) => sum + r.planned_minutes, 0
+    );
+
+    const scheduled = records
+        .filter(r => r.planned_minutes > 0)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+    const isActive = r =>
+        r.completed_tasks > 0 ||
+        (r.actual_minutes || 0) > 0;
+
+    const active = scheduled.filter(isActive).length;
+
+    let streak = 0;
+    let longestStreak = 0;
+
+    for (const record of scheduled) {
+
+        streak = isActive(record) ? streak + 1 : 0;
+
+        longestStreak = Math.max(
+            streak, longestStreak
+        );
+    }
+
+    const tracks = {};
+    const backlog = [];
+    const byRepository = {};
+    const daily = {};
+
+    for (const record of records) {
+
+        const day = daily[record.date] ||= {
+            date: record.date,
+            planned: 0,
+            actual: null,
+            completed: 0,
+            pending: 0,
+            commits: 0
+        };
+
+        day.planned += record.planned_minutes;
+
+        if (record.actual_minutes != null) {
+            day.actual =
+                (day.actual || 0) + record.actual_minutes;
+        }
+
+        day.completed += record.completed_tasks;
+        day.pending += record.pending_tasks;
+
+        for (const task of record.tasks || []) {
+
+            const track = classifyTask(
+                task.description
+            );
+
+            const values = tracks[track] ||= {
+                completed: 0,
+                total: 0
+            };
+
+            values.total++;
+
+            if (task.completed) {
+                values.completed++;
+            } else if (track !== "rest") {
+
+                backlog.push({
+                    date: record.date,
+                    issue: record.issue_number,
+                    description: task.description,
+                    track
+                });
+            }
+        }
+    }
+
+    for (const commit of commits) {
+
+        const repository = commit.repository;
+
+        byRepository[repository] =
+            (byRepository[repository] || 0) + 1;
+
+        const day = daily[commit.date] ||= {
+            date: commit.date,
+            planned: null,
+            actual: null,
+            completed: null,
+            pending: null,
+            commits: 0
+        };
+
+        day.commits++;
+    }
+
+    return {
+        today,
+        range,
+        records,
+        commits,
+        tracks,
+        backlog,
+        byRepository,
+
+        daily: Object.values(daily).sort(
+            (a, b) => a.date.localeCompare(b.date)
+        ),
+
+        summary: {
+            completed,
+            total,
+            pending: total - completed,
+
+            completion: percentage(
+                completed, total
+            ),
+
+            plannedHours: planned / 60,
+            actualHours: actual / 60,
+
+            adherence: percentage(
+                actual, reportedPlanned
+            ),
+
+            consistency: percentage(
+                active, scheduled.length
+            ),
+
+            activeDays: active,
+            streak,
+            longestStreak,
+
+            totalCommits: commits.length,
+
+            activeRepositories:
+                Object.keys(byRepository).length,
+
+            developmentDays:
+                new Set(commits.map(c => c.date)).size
+        }
+    };
+}
