@@ -1,23 +1,24 @@
-## v1.4.0 - 2026-11-28
+## v1.5.0 - 2026-11-28
 
 ### Added
-- Automated weekly learning reports.
-- Automated monthly learning reports.
-- Historical Markdown report storage.
-- Planned versus actual study duration analysis.
-- Learning consistency and task completion summaries.
-- Six new reporting unit tests.
-- Scheduled report generation at 06:15 AM IST.
-
-### Improved
-- Reused existing progress calculation functions.
-- Excluded periods before the learning start date.
-- Prevented generation of empty reports.
-- Upgraded GitHub checkout actions from v4 to v5.
-- Shared concurrency control for progress and reports.
+- Cross-repository technical commit tracking.
+- Configurable repository and branch management.
+- GitHub author-based commit filtering.
+- Duplicate commit prevention across branches.
+- UTC to IST timestamp conversion.
+- Daily, weekly and monthly commit statistics.
+- Repository-wise and learning-track-wise statistics.
+- Historical preview mode.
+- Automated commit tracking at 10:15 PM IST.
+- Seven commit tracking unit tests.
 
 ### Verified
-- All 12 local unit tests passed.
-- Weekly and monthly date boundary calculations.
-- Report generation using simulated learning records.
-- Correct handling of unavailable learning records.
+- Successful retrieval of 29 historical commits.
+- API access to five public repositories.
+- Multi-branch commit retrieval.
+- All seven commit tracking unit tests passed.
+
+### Security
+- No additional personal access token required
+  for the configured public repositories.
+- Technical repositories are accessed read-only.
