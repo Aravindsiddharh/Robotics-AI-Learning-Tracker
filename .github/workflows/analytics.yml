@@ -55,6 +55,10 @@ jobs:
         run: |
           python3 scripts/analytics.py --save
 
+      - name: Generate README dashboard
+        run: |
+          python3 scripts/dashboard.py --save
+
       - name: Commit analytics data
         run: |
           git config user.name "github-actions[bot]"
@@ -64,7 +68,8 @@ jobs:
 
           git add data/progress.json \
                   data/commits.json \
-                  data/analytics.json
+                  data/analytics.json \
+                  README.md
 
           if git diff --cached --quiet; then
             echo "No analytics changes."
