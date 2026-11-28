@@ -253,16 +253,23 @@ def main():
         return
 
     # Create GitHub issue
-    print(
+  # Select label based on execution mode
+    label = (
+        "automation-test"
+        if args.test
+        else "daily-learning"
+    )
 
+    # Create GitHub issue
+    print(
         gh(
             "issue",
             "create",
             "--repo", args.repo,
             "--title", title,
-            "--body", body
+            "--body", body,
+            "--label", label
         )
-
     )
 
 
