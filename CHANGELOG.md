@@ -1,19 +1,23 @@
-## v1.3.0 - 2026-11-28
+## v1.4.0 - 2026-11-28
 
 ### Added
-- Automatic learning progress calculation.
-- GitHub Issues data retrieval.
-- Completed and pending task tracking.
-- Planned and actual study hour tracking.
-- Structured JSON progress storage.
-- Automated progress update workflow.
-- Five new progress tracking unit tests.
+- Automated weekly learning reports.
+- Automated monthly learning reports.
+- Historical Markdown report storage.
+- Planned versus actual study duration analysis.
+- Learning consistency and task completion summaries.
+- Six new reporting unit tests.
+- Scheduled report generation at 06:15 AM IST.
 
 ### Improved
-- Backward compatibility of the progress tracker
-  with GitHub CLI 2.45.0.
-- Automatic exclusion of testing issues.
+- Reused existing progress calculation functions.
+- Excluded periods before the learning start date.
+- Prevented generation of empty reports.
+- Upgraded GitHub checkout actions from v4 to v5.
+- Shared concurrency control for progress and reports.
 
 ### Verified
-- All six local unit tests passed.
-- Progress data generation on Ubuntu.
+- All 12 local unit tests passed.
+- Weekly and monthly date boundary calculations.
+- Report generation using simulated learning records.
+- Correct handling of unavailable learning records.
