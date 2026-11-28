@@ -1,0 +1,70 @@
+
+name: Automated project tests
+
+on:
+  push:
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - 'web/**'
+      - 'config/**'
+      - '.github/workflows/**'
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  python-tests:
+
+    name: Python unit tests
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Python unit tests
+        run: |
+          python3 -m unittest discover -s tests -v
+
+
+  javascript-tests:
+
+    name: JavaScript unit tests
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/js/app.js
+          node --check web/js/data.js
+          node --check web/js/charts.js
+
+      - name: Run JavaScript unit tests
+        working-directory: web
+        run: |
+          npm test
