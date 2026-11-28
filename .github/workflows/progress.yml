@@ -1,0 +1,65 @@
+
+name: Update learning progress
+
+on:
+  schedule:
+    # 10:00 PM IST = 4:30 PM UTC
+    - cron: '30 16 * * *'
+
+  issues:
+    types:
+      - opened
+      - edited
+      - closed
+      - reopened
+      - labeled
+      - unlabeled
+      - deleted
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: learning-progress
+  cancel-in-progress: false
+
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate Python scripts
+        run: |
+          python3 -m unittest discover -s tests -v
+
+      - name: Generate learning progress
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 scripts/progress.py \
+            --repo "$GH_REPO" \
+            --save
+
+      - name: Commit updated progress
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/progress.json
+
+          if git diff --cached --quiet; then
+            echo "No progress changes."
+          else
+            git commit -m "chore: update learning progress"
+            git pull --rebase origin main
+            git push origin main
+          fi
