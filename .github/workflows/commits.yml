@@ -7,6 +7,12 @@ on:
     - cron: '45 16 * * *'
 
   workflow_dispatch:
+    inputs:
+      preview_since:
+        description: "Historical preview start date (YYYY-MM-DD)"
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -36,10 +42,17 @@ jobs:
       - name: Collect technical commits
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIEW_SINCE: ${{ inputs.preview_since }}
         run: |
-          python3 scripts/commits.py --save
+          if [ -n "$PREVIEW_SINCE" ]; then
+            python3 scripts/commits.py \
+              --since "$PREVIEW_SINCE"
+          else
+            python3 scripts/commits.py --save
+          fi
 
       - name: Save commit statistics
+        if: inputs.preview_since == ''
         run: |
           git config user.name "github-actions[bot]"
 
