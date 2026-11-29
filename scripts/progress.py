@@ -96,12 +96,15 @@ def fetch_issues(repo):
 # Extract progress from an individual issue
 # ==========================================================
 
+
 def parse_issue(issue):
 
     body = issue.get("body") or ""
 
-    # Count only the learning target checkboxes
+    # Count only learning target checkboxes
+
     targets = body.split("## Daily report", 1)[0]
+
     task_details = []
 
     for match in re.finditer(
@@ -111,6 +114,25 @@ def parse_issue(issue):
     ):
 
         checked, description = match.groups()
+
+        # Extract permanent learning track identifier
+
+        metadata = re.search(
+            r"[ \t]*<!-- track:([a-z][a-z0-9_-]*) -->[ \t]*$",
+            description
+        )
+
+        track_id = None
+
+        if metadata:
+
+            track_id = metadata.group(1)
+
+            description = description[
+                :metadata.start()
+            ].rstrip()
+
+        # Extract planned study duration
 
         duration = re.search(
             r"(\d+)\s*(?:minutes|min)\b",
@@ -124,8 +146,12 @@ def parse_issue(issue):
             "planned_minutes": (
                 int(duration.group(1))
                 if duration else None
-            )
+            ),
+            "track_id": track_id
         })
+
+    # Calculate completed and pending tasks
+
     completed = len(
         re.findall(
             r"^\s*-\s+\[[xX]\]\s+",
@@ -144,6 +170,8 @@ def parse_issue(issue):
 
     total = completed + pending
 
+    # Extract total planned study minutes
+
     planned_match = re.search(
         r"Planned study:\s*(\d+)\s*minutes",
         body
@@ -154,6 +182,8 @@ def parse_issue(issue):
         if planned_match
         else 0
     )
+
+    # Extract actual study minutes
 
     actual_match = re.search(
         r"^\s*-\s*Actual study minutes:"
@@ -188,6 +218,7 @@ def parse_issue(issue):
         "actual_minutes": actual_minutes,
         "tasks": task_details
     }
+
 
 
 # ==========================================================

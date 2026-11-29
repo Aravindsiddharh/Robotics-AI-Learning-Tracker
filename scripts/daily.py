@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import subprocess
 import sys
+
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -25,13 +26,13 @@ else:
         TrackValidationError
     )
 
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 # ==========================================================
 # Generate daily learning schedule
 # ==========================================================
-
 
 def build(config, day):
 
@@ -50,6 +51,7 @@ def build(config, day):
 
         tasks.append((
             "Rest / optional revision and catch-up",
+            None,
             None
         ))
 
@@ -72,7 +74,8 @@ def build(config, day):
 
             tasks.append((
                 name,
-                track["minutes"]
+                track["minutes"],
+                track["id"]
             ))
 
         # Saturday: Weekly review
@@ -81,12 +84,13 @@ def build(config, day):
 
             tasks.append((
                 "Weekly review: progress, blockers and next targets",
+                None,
                 None
             ))
 
     total_minutes = sum(
         minutes or 0
-        for _, minutes in tasks
+        for _, minutes, _ in tasks
     )
 
     title = f"Daily Learning — {day.isoformat()}"
@@ -103,7 +107,13 @@ def build(config, day):
                 if minutes is not None
                 else ""
             )
-            for name, minutes in tasks
+            + (
+                f" <!-- track:{track_id} -->"
+                if track_id is not None
+                else ""
+            )
+
+            for name, minutes, track_id in tasks
         ],
 
         "",
@@ -125,7 +135,6 @@ def build(config, day):
     ])
 
     return title, body
-
 
 
 # ==========================================================
@@ -172,15 +181,19 @@ def main():
     args = parser.parse_args()
 
     # Validate command-line arguments
+
     if args.publish and not args.repo:
+
         parser.error("--publish requires --repo")
 
     if args.publish and args.date and not args.test:
+
         parser.error(
             "Publishing a custom date requires --test"
         )
 
     if args.test and not (args.publish and args.date):
+
         parser.error(
             "--test requires --publish and --date"
         )
@@ -207,6 +220,7 @@ def main():
         raise SystemExit(1)
 
     # Determine current or test date
+
     day = (
         dt.date.fromisoformat(args.date)
         if args.date
@@ -225,12 +239,14 @@ def main():
     title, body = result
 
     # Preview mode
+
     if not args.publish:
 
         print(title, body, sep="\n\n")
         return
 
     # Isolate test issues from actual learning issues
+
     if args.test:
 
         title = f"[TEST] {title}"
@@ -241,6 +257,7 @@ def main():
         )
 
     # Retrieve existing issues
+
     issues = json.loads(
 
         gh(
@@ -253,6 +270,7 @@ def main():
     )
 
     # Prevent duplicate daily issues
+
     if any(
 
         issue["title"] == title
@@ -266,8 +284,8 @@ def main():
         print("Daily issue already exists.")
         return
 
-    # Create GitHub issue
-  # Select label based on execution mode
+    # Select label based on execution mode
+
     label = (
         "automation-test"
         if args.test
@@ -275,6 +293,7 @@ def main():
     )
 
     # Create GitHub issue
+
     print(
         gh(
             "issue",
