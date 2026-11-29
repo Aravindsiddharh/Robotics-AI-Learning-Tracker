@@ -10,6 +10,13 @@ import {
     escapeHTML as e
 } from "./charts.js";
 
+import {
+    renderTrackManager,
+    createTrackDraft,
+    renderTrackForm,
+    parseTrackForm
+} from "./track-editor.js";
+
 
 const content = document.querySelector("#content");
 const notice = document.querySelector("#notice");
@@ -20,9 +27,20 @@ const pageTitle = document.querySelector("#page-title");
 let data = null;
 let currentPage = "overview";
 
+let managementFilter = "all";
+
+let managementDraft = null;
+
+let editorMode = null;
+
+let editingTrackId = null;
+
+let showConfigurationPreview = false;
+
 const titles = {
     overview: "Overview",
     learning: "Learning Tracks",
+    manage: "Manage Tracks",
     development: "Technical Development",
     calendar: "Daily Activity",
     backlog: "Learning Backlog",
@@ -193,9 +211,12 @@ function overview(view) {
 
 
 
+
 function learning(view) {
 
-    const tracks = data.learning.tracks.map(track => {
+    const config = getEffectiveLearningConfig();
+
+    const tracks = config.tracks.map(track => {
 
         const values = view.tracks[track.id] || {
             completed: 0,
@@ -203,55 +224,80 @@ function learning(view) {
         };
 
         const progress = percentage(
-            values.completed, values.total
+            values.completed,
+            values.total
         );
 
         const status = trackStatus(
             track,
             view.today,
-            data.learning
+            config
         );
 
         return `
+
             <article class="track">
 
                 <div class="track-header">
-                    <strong>${e(track.name)}</strong>
+
+                    <strong>
+                        ${e(track.name)}
+                    </strong>
+
                     <span class="status">${e(status)}</span>
+
                 </div>
 
-                <div class="progress"
-                     role="progressbar"
-                     aria-label="${e(track.name)}"
-                     aria-valuenow="${progress || 0}"
-                     aria-valuemin="0"
-                     aria-valuemax="100">
+                <div
+                    class="progress"
+                    role="progressbar"
+                    aria-label="${e(track.name)}"
+                    aria-valuenow="${progress || 0}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                >
 
-                    <div class="progress-fill"
-                         style="width:${Math.min(
-                             100,
-                             Math.max(0, progress || 0)
-                         )}%">
+                    <div
+                        class="progress-fill"
+                        style="width:${Math.min(
+                            100,
+                            Math.max(0, progress || 0)
+                        )}%"
+                    >
                     </div>
 
                 </div>
 
                 <p class="muted">
+
                     ${e(track.minutes)} min/session ·
+
                     ${values.completed}/${values.total} tasks ·
+
                     ${percent(progress)}
+
                 </p>
 
                 ${track.time
+
                     ? `<p class="muted">${e(track.time)}</p>`
-                    : ""}
+
+                    : ""
+                }
 
             </article>
+
         `;
     }).join("");
 
-    return panel("Learning track performance", tracks);
+    return panel(
+
+        "Learning track performance",
+
+        tracks
+    );
 }
+
 
 
 function development(view) {
@@ -360,7 +406,10 @@ function calendar(view) {
 
 
 
+
 function backlog(view) {
+
+    const config = getEffectiveLearningConfig();
 
     const rows = view.backlog.map(task => [
 
@@ -371,48 +420,65 @@ function backlog(view) {
         e(task.description),
 
         `<a href="https://github.com/Aravindsiddharh/Robotics-AI-Learning-Tracker/issues/${encodeURIComponent(task.issue)}"
-            target="_blank" rel="noopener noreferrer">
+            target="_blank"
+            rel="noopener noreferrer">
+
             #${e(task.issue)}
+
         </a>`
     ]);
 
-    const upcoming = data.learning.tracks
+    const upcoming = config.tracks
+
         .filter(track =>
 
             ["blocked", "backlog"].includes(
+
                 trackStatus(
                     track,
                     view.today,
-                    data.learning
+                    config
                 )
             )
         )
+
         .map(track => [
+
             e(track.name),
 
             e(trackStatus(
                 track,
                 view.today,
-                data.learning
+                config
             )),
 
             e(track.prerequisite || "None")
         ]);
 
     return panel(
+
         `Pending tasks (${rows.length})`,
+
         table(
+
             ["Date", "Track", "Task", "Issue"],
+
             rows
         )
+
     ) + panel(
+
         "Upcoming learning tracks",
+
         table(
+
             ["Track", "Status", "Prerequisite"],
+
             upcoming
         )
     );
 }
+
 
 
 
@@ -457,41 +523,490 @@ function reports() {
 }
 
 
+
 function settings() {
 
-    return panel("Learning configuration", `
+    const hasChanges =
+        managementDraft?.hasChanges() || false;
 
-        <p class="muted">
-            Read-only configuration in v2.0.0.
-        </p>
+    const originalPanel = panel(
 
-        <pre>${e(JSON.stringify(
-            data.learning, null, 2
-        ))}</pre>
+        "Original learning configuration",
 
-    `) + panel("Repository configuration", `
+        `
 
-        <pre>${e(JSON.stringify(
-            data.repositories, null, 2
-        ))}</pre>
+            <p class="muted">
 
-    `);
+                Configuration loaded from the repository.
+                Draft changes do not modify this configuration.
+
+            </p>
+
+            <pre>${e(JSON.stringify(
+                data.learning,
+                null,
+                2
+            ))}</pre>
+
+        `
+    );
+
+    const draftPanel = hasChanges
+
+        ? panel(
+
+            "Draft learning configuration",
+
+            `
+
+                <p class="draft-indicator draft-pending">
+
+                    Unsaved configuration changes
+
+                </p>
+
+                <p class="muted">
+
+                    Temporary configuration currently
+                    used for dashboard previews.
+
+                </p>
+
+                <pre>${e(JSON.stringify(
+                    getEffectiveLearningConfig(),
+                    null,
+                    2
+                ))}</pre>
+
+            `
+        )
+
+        : "";
+
+    const repositoryPanel = panel(
+
+        "Repository configuration",
+
+        `
+
+            <pre>${e(JSON.stringify(
+                data.repositories,
+                null,
+                2
+            ))}</pre>
+
+        `
+    );
+
+    return originalPanel +
+
+        draftPanel +
+
+        repositoryPanel;
 }
+
+
+// ==========================================================
+// Effective dashboard configuration
+// ==========================================================
+
+function getEffectiveLearningConfig() {
+
+    if (managementDraft) {
+
+        return managementDraft.getConfig();
+    }
+
+    return data.learning;
+}
+
+
+function getEffectiveDashboardData() {
+
+    return {
+
+        ...data,
+
+        learning: getEffectiveLearningConfig()
+    };
+}
+
+function manage(view) {
+
+    if (!managementDraft) {
+
+        managementDraft = createTrackDraft(
+            data.learning
+        );
+    }
+
+    const config = managementDraft.getConfig();
+
+    const hasChanges = managementDraft.hasChanges();
+
+    if (editorMode !== null) {
+
+        return renderTrackForm(
+            config,
+            editorMode === "edit"
+                ? editingTrackId
+                : null
+        );
+    }
+
+    const draftPanel = `
+
+        <section class="panel">
+
+            <h2>Configuration workspace</h2>
+
+            <p class="draft-indicator
+                ${hasChanges ? "draft-pending" : ""}">
+
+                ${hasChanges
+                    ? "Unsaved configuration changes"
+                    : "No pending configuration changes"}
+
+            </p>
+
+            <p class="muted">
+
+                Changes are stored temporarily in memory.
+                Your repository configuration remains unchanged.
+
+            </p>
+
+            <div class="editor-actions">
+
+                <button
+                    type="button"
+                    id="preview-configuration"
+                >
+
+                    ${showConfigurationPreview
+                        ? "Hide configuration"
+                        : "Preview configuration"}
+
+                </button>
+
+                <button
+                    type="button"
+                    id="reset-configuration"
+                    ${hasChanges ? "" : "disabled"}
+                >
+                    Reset changes
+                </button>
+
+            </div>
+
+            ${showConfigurationPreview
+
+                ? `
+                    <pre class="configuration-preview">${e(
+                        JSON.stringify(config, null, 2)
+                    )}</pre>
+                `
+
+                : ""
+            }
+
+        </section>
+    `;
+
+    return draftPanel +
+
+        renderTrackManager(
+            config,
+            view.today,
+            managementFilter
+        );
+}
+
+
+function closeTrackEditor() {
+
+    editorMode = null;
+
+    editingTrackId = null;
+}
+
+
+function bindTrackManagerEvents() {
+
+    const statusFilter = document.querySelector(
+        "#track-status-filter"
+    );
+
+    if (statusFilter) {
+
+        statusFilter.addEventListener(
+            "change",
+            event => {
+
+                managementFilter = event.target.value;
+
+                render();
+            }
+        );
+    }
+
+
+    // Open the Add Track form.
+
+    const addButton = document.querySelector(
+        "#add-learning-track"
+    );
+
+    if (addButton) {
+
+        addButton.addEventListener("click", () => {
+
+            editorMode = "add";
+
+            editingTrackId = null;
+
+            render();
+
+            window.scrollTo(0, 0);
+        });
+    }
+
+
+    // Open the Edit Track form.
+
+    document.querySelectorAll("[data-edit-track]")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                editorMode = "edit";
+
+                editingTrackId = button.dataset.editTrack;
+
+                render();
+
+                window.scrollTo(0, 0);
+            });
+        });
+
+
+    // Toggle JSON configuration preview.
+
+    const previewButton = document.querySelector(
+        "#preview-configuration"
+    );
+
+    if (previewButton) {
+
+        previewButton.addEventListener("click", () => {
+
+            showConfigurationPreview =
+                !showConfigurationPreview;
+
+            render();
+        });
+    }
+
+
+    // Reset the draft configuration.
+
+    const resetButton = document.querySelector(
+        "#reset-configuration"
+    );
+
+    if (resetButton) {
+
+        resetButton.addEventListener("click", () => {
+
+            if (!managementDraft.hasChanges()) {
+
+                return;
+            }
+
+            const confirmed = window.confirm(
+                "Discard all pending configuration changes?"
+            );
+
+            if (!confirmed) {
+
+                return;
+            }
+
+            managementDraft.reset();
+
+            closeTrackEditor();
+
+            managementFilter = "all";
+
+            showConfigurationPreview = false;
+
+            render();
+        });
+    }
+}
+
+
+function bindTrackEditorEvents() {
+
+    const form = document.querySelector(
+        "#track-editor-form"
+    );
+
+    if (!form) {
+
+        return;
+    }
+
+    const errorElement = document.querySelector(
+        "#track-editor-error"
+    );
+
+
+    // Enable custom weekdays only when needed.
+
+    const defaultWeekdays = form.querySelector(
+        '[name="default_weekdays"]'
+    );
+
+    const weekdayInputs = form.querySelectorAll(
+        '[name="weekdays"]'
+    );
+
+    function syncWeekdayInputs() {
+
+        weekdayInputs.forEach(input => {
+
+            input.disabled = defaultWeekdays.checked;
+        });
+    }
+
+    if (defaultWeekdays) {
+
+        defaultWeekdays.addEventListener(
+            "change",
+            syncWeekdayInputs
+        );
+
+        syncWeekdayInputs();
+    }
+
+
+    // Cancel editing without modifying the draft.
+
+    const cancelButton = document.querySelector(
+        "#cancel-track-editor"
+    );
+
+    if (cancelButton) {
+
+        cancelButton.addEventListener("click", () => {
+
+            closeTrackEditor();
+
+            render();
+        });
+    }
+
+
+    // Validate and apply form data.
+
+    form.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        if (errorElement) {
+
+            errorElement.textContent = "";
+        }
+
+        try {
+
+            const formData = new FormData(form);
+
+            const editing = editorMode === "edit";
+
+            const values = parseTrackForm(
+                formData,
+                editing
+            );
+
+            // Preserve unchanged existing classification keywords.
+
+            if (editing) {
+
+                const existingTrack = managementDraft
+                    .getConfig()
+                    .tracks
+                    .find(track => track.id === editingTrackId);
+
+                const originalKeywords =
+                    existingTrack.keywords?.join(", ") || "";
+
+                if (formData.get("keywords") === originalKeywords) {
+
+                    delete values.keywords;
+                }
+            }
+
+            // Apply validated changes to the draft.
+
+            if (editing) {
+
+                managementDraft.update(
+                    editingTrackId,
+                    values
+                );
+
+            } else {
+
+                managementDraft.add(values);
+            }
+
+        } catch (error) {
+
+            if (errorElement) {
+
+                errorElement.textContent = error.message;
+            }
+
+            return;
+        }
+
+        closeTrackEditor();
+
+        managementFilter = "all";
+
+        render();
+    });
+
+}
+
+
 
 
 function render() {
 
     if (!data) {
+
         return;
     }
 
+    // Use the effective configuration for dashboard analytics.
+
+    const effectiveData = getEffectiveDashboardData();
+
     const view = filterData(
-        data, period.value
+
+        effectiveData,
+
+        period.value
     );
 
     const pages = {
+
         overview,
         learning,
+        manage,
         development,
         calendar,
         backlog,
@@ -501,33 +1016,105 @@ function render() {
 
     pageTitle.textContent = titles[currentPage];
 
-    const start = data.learning.start_date;
+    const start = effectiveData.learning.start_date;
 
-    notice.textContent = view.today < start
+    const hasDraftChanges =
+        managementDraft?.hasChanges() || false;
 
-        ? `Learning begins on ${start}.`
 
-        : `Selected period: ${view.range.start} to ${view.range.end}`;
+    // Display the appropriate page notice.
 
-    if (["reports", "settings"].includes(currentPage)) {
-        period.disabled = true;
+    if (currentPage === "manage") {
+
+        notice.textContent =
+            "Manage your learning configuration.";
+
     } else {
-        period.disabled = false;
+
+        const originalNotice = view.today < start
+
+            ? `Learning begins on ${start}.`
+
+            : `Selected period: ${view.range.start} to ${view.range.end}`;
+
+        notice.textContent = hasDraftChanges
+
+            ? `Draft preview active — ${originalNotice}`
+
+            : originalNotice;
     }
 
+
+    // Disable period filtering on configuration pages.
+
+    period.disabled = [
+
+        "reports",
+        "settings",
+        "manage"
+
+    ].includes(currentPage);
+
+
+    // Render the selected dashboard page.
+
     content.innerHTML = pages[currentPage](view);
+
+
+    // Bind the appropriate management events.
+
+    if (currentPage === "manage") {
+
+        if (editorMode !== null) {
+
+            bindTrackEditorEvents();
+
+        } else {
+
+            bindTrackManagerEvents();
+        }
+    }
 }
+
+
 
 
 async function refresh() {
 
-    const button = document.querySelector("#refresh");
+    if (
+        managementDraft?.hasChanges() ||
+        editorMode !== null
+    ) {
+
+        const confirmed = window.confirm(
+
+            "Refreshing will discard pending " +
+            "configuration changes and open forms. Continue?"
+        );
+
+        if (!confirmed) {
+
+            return;
+        }
+    }
+
+    const button = document.querySelector(
+        "#refresh"
+    );
 
     button.disabled = true;
 
     try {
 
         data = await loadData();
+
+        managementDraft = null;
+
+        managementFilter = "all";
+
+        showConfigurationPreview = false;
+
+        closeTrackEditor();
 
         document.querySelector("#last-updated")
             .textContent =
@@ -537,13 +1124,19 @@ async function refresh() {
 
     } catch (error) {
 
-        notice.textContent = "Unable to load dashboard data.";
+        notice.textContent =
+            "Unable to load dashboard data.";
 
         content.innerHTML = `
-            <p class="error">${e(error.message)}</p>
 
-            <p>Run the HTTP server from the repository root
-               and open /web/ in your browser.</p>
+            <p class="error">
+                ${e(error.message)}
+            </p>
+
+            <p>
+                Run the HTTP server from the repository root
+                and open /web/ in your browser.
+            </p>
         `;
 
     } finally {
@@ -553,11 +1146,36 @@ async function refresh() {
 }
 
 
+
+
 document.querySelectorAll("[data-page]").forEach(button => {
 
     button.addEventListener("click", () => {
 
-        currentPage = button.dataset.page;
+        const nextPage = button.dataset.page;
+
+        if (nextPage === currentPage) {
+
+            return;
+        }
+
+        if (editorMode !== null) {
+
+            const confirmed = window.confirm(
+
+                "Discard the open track editor form?"
+            );
+
+            if (!confirmed) {
+
+                return;
+            }
+
+            closeTrackEditor();
+        }
+
+        currentPage = nextPage;
+
         window.scrollTo(0, 0);
 
         document.querySelectorAll("[data-page]")
@@ -572,6 +1190,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
         render();
     });
 });
+
 
 
 period.addEventListener("change", render);
@@ -611,5 +1230,17 @@ themeButton.addEventListener("click", () => {
     );
 });
 
+window.addEventListener?.("beforeunload", event => {
+
+    if (
+        managementDraft?.hasChanges() ||
+        editorMode !== null
+    ) {
+
+        event.preventDefault();
+
+        event.returnValue = true;
+    }
+});
 
 refresh();

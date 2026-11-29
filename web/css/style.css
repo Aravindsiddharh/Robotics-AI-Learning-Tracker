@@ -325,3 +325,238 @@ pre {
             repeat(4, minmax(0, 1fr));
     }
 }
+
+
+/* ==========================================================
+   Learning track management
+   ========================================================== */
+
+.management-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.management-toolbar h2 {
+    margin: 0;
+}
+
+.management-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.management-filter label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.management-track-list {
+    display: grid;
+    gap: 16px;
+}
+
+.management-track {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+}
+
+.management-track h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.management-track p {
+    margin: 5px 0;
+}
+
+.management-status {
+    align-self: flex-start;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    background: var(--secondary);
+    color: var(--text);
+    font-size: 12px;
+}
+
+.track-details {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.track-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.track-details strong {
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.completion-history {
+    margin-top: 16px !important;
+    color: var(--success);
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+
+    .management-track {
+        padding: 14px;
+    }
+
+    .management-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .management-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .track-details {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .management-track .track-header {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* ==========================================================
+   Learning track editor
+   ========================================================== */
+
+.editor-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.editor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.editor-field span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.editor-field input,
+.editor-field select,
+.editor-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+}
+
+.editor-field input:focus,
+.editor-field select:focus,
+.editor-field textarea:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+.editor-field input[readonly] {
+    background: var(--secondary);
+    color: var(--muted);
+}
+
+.editor-field textarea {
+    resize: vertical;
+}
+
+.editor-weekdays {
+    padding: 16px;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.editor-weekdays legend {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 0 8px;
+}
+
+.weekday-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.weekday-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.weekday-option input {
+    accent-color: var(--primary);
+}
+
+.editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.primary-button {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--background);
+    font-weight: 600;
+}
+
+.primary-button:hover {
+    background: var(--secondary);
+    color: var(--primary);
+}
+
+#track-editor-error:empty {
+    display: none;
+}
+
+@media (max-width: 600px) {
+
+    .editor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-actions button {
+        flex: 1;
+    }
+}
