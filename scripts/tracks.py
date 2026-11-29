@@ -1,9 +1,13 @@
 
 """Learning track configuration and validation."""
 
+import copy
 import datetime as dt
 import json
+import os
 import re
+import stat
+import tempfile
 
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -364,3 +368,218 @@ def load_config(path=CONFIG_PATH):
         config = json.load(file)
 
     return validate_config(config)
+
+
+
+
+
+# ==========================================================
+# Track retrieval
+# ==========================================================
+
+def list_tracks(config, status=None):
+    """Return independent copies of matching tracks."""
+
+    validate_config(config)
+
+    if status is not None:
+
+        if (
+            not isinstance(status, str)
+            or status not in VALID_STATUSES
+        ):
+            raise TrackValidationError(
+                f"Invalid status filter: {status}"
+            )
+
+    return copy.deepcopy([
+        track
+        for track in config["tracks"]
+        if status is None or track["status"] == status
+    ])
+
+
+def get_track(config, track_id):
+    """Return an independent copy of a track."""
+
+    validate_config(config)
+
+    for track in config["tracks"]:
+
+        if track["id"] == track_id:
+            return copy.deepcopy(track)
+
+    raise TrackValidationError(
+        f"Track not found: {track_id}"
+    )
+
+
+# ==========================================================
+# Track creation
+# ==========================================================
+
+def add_track(config, track):
+    """Add a track without modifying the original config."""
+
+    validate_config(config)
+    validate_track(track)
+
+    updated = copy.deepcopy(config)
+
+    updated["tracks"].append(
+        copy.deepcopy(track)
+    )
+
+    return validate_config(updated)
+
+
+# ==========================================================
+# Track modification
+# ==========================================================
+
+EDITABLE_FIELDS = frozenset({
+    "name",
+    "status",
+    "minutes",
+    "start",
+    "end",
+    "weekdays",
+    "time",
+    "prerequisite",
+    "keywords"
+})
+
+
+OPTIONAL_FIELDS = frozenset({
+    "start",
+    "end",
+    "weekdays",
+    "time",
+    "prerequisite",
+    "keywords"
+})
+
+
+def update_track(config, track_id, changes):
+    """Update an existing track using validated changes."""
+
+    validate_config(config)
+
+    if not isinstance(changes, dict):
+        raise TrackValidationError(
+            "Track changes must be an object"
+        )
+
+    if "id" in changes:
+        raise TrackValidationError(
+            "Track IDs cannot be modified"
+        )
+
+    for field in changes:
+
+        if field not in EDITABLE_FIELDS:
+            raise TrackValidationError(
+                f"Unsupported editable field: {field}"
+            )
+
+    updated = copy.deepcopy(config)
+
+    for track in updated["tracks"]:
+
+        if track["id"] != track_id:
+            continue
+
+        for field, value in changes.items():
+
+            # None removes an optional field.
+            if value is None and field in OPTIONAL_FIELDS:
+
+                track.pop(field, None)
+
+            else:
+
+                track[field] = copy.deepcopy(value)
+
+        return validate_config(updated)
+
+    raise TrackValidationError(
+        f"Track not found: {track_id}"
+    )
+
+
+# ==========================================================
+# Track status management
+# ==========================================================
+
+def set_track_status(config, track_id, status):
+    """Change track status without removing its history."""
+
+    return update_track(
+        config,
+        track_id,
+        {"status": status}
+    )
+
+
+# ==========================================================
+# Safe configuration persistence
+# ==========================================================
+
+def save_config(config, path=CONFIG_PATH):
+    """Validate and atomically replace a JSON config file."""
+
+    validate_config(config)
+
+    path = Path(path)
+
+    temporary_path = None
+
+    try:
+
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False
+        ) as file:
+
+            temporary_path = Path(file.name)
+
+            json.dump(
+                config,
+                file,
+                indent=2,
+                ensure_ascii=False
+            )
+
+            file.write("\n")
+
+            file.flush()
+
+            os.fsync(file.fileno())
+
+        # Preserve permissions of an existing config file.
+        if path.exists():
+
+            os.chmod(
+                temporary_path,
+                stat.S_IMODE(path.stat().st_mode)
+            )
+
+        # Replace the destination only after a successful write.
+        os.replace(
+            temporary_path,
+            path
+        )
+
+    finally:
+
+        if (
+            temporary_path is not None
+            and temporary_path.exists()
+        ):
+            temporary_path.unlink()
+
+    return path
