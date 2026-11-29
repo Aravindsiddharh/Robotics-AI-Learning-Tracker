@@ -245,23 +245,25 @@ def validate_track(track):
             raise TrackValidationError(
                 f"{track_id}: duplicate keywords"
             )
-         # Validate preserved completion history
 
-        if "completed_before_archive" in track:
 
-            if type(track["completed_before_archive"]) is not bool:
+    # Validate preserved completion history
 
-                raise TrackValidationError(
-                    f"{track_id}: completed_before_archive "
-                    "must be a boolean"
-                )
+    if "completed_before_archive" in track:
 
-            if track["status"] != "archived":
+        if type(track["completed_before_archive"]) is not bool:
 
-                raise TrackValidationError(
-                    f"{track_id}: completion history flag "
-                    "is only permitted for archived tracks"
-                )
+            raise TrackValidationError(
+                f"{track_id}: completed_before_archive "
+                "must be a boolean"
+            )
+
+        if track["status"] != "archived":
+
+            raise TrackValidationError(
+                f"{track_id}: completion history flag "
+                "is only permitted for archived tracks"
+            )
 
     return track
 
