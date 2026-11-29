@@ -245,6 +245,23 @@ def validate_track(track):
             raise TrackValidationError(
                 f"{track_id}: duplicate keywords"
             )
+         # Validate preserved completion history
+
+        if "completed_before_archive" in track:
+
+            if type(track["completed_before_archive"]) is not bool:
+
+                raise TrackValidationError(
+                    f"{track_id}: completed_before_archive "
+                    "must be a boolean"
+                )
+
+            if track["status"] != "archived":
+
+                raise TrackValidationError(
+                    f"{track_id}: completion history flag "
+                    "is only permitted for archived tracks"
+                )
 
     return track
 
@@ -462,6 +479,7 @@ OPTIONAL_FIELDS = frozenset({
 })
 
 
+
 def update_track(config, track_id, changes):
     """Update an existing track using validated changes."""
 
@@ -491,9 +509,20 @@ def update_track(config, track_id, changes):
         if track["id"] != track_id:
             continue
 
+        previous_status = track["status"]
+
+        previously_completed = (
+            previous_status == "completed"
+            or (
+                previous_status == "archived"
+                and track.get(
+                    "completed_before_archive", False
+                )
+            )
+        )
+
         for field, value in changes.items():
 
-            # None removes an optional field.
             if value is None and field in OPTIONAL_FIELDS:
 
                 track.pop(field, None)
@@ -502,11 +531,36 @@ def update_track(config, track_id, changes):
 
                 track[field] = copy.deepcopy(value)
 
+        # Preserve completion when archiving a completed track.
+
+        if track["status"] == "archived":
+
+            if previously_completed:
+
+                track["completed_before_archive"] = True
+
+            else:
+
+                track.pop(
+                    "completed_before_archive",
+                    None
+                )
+
+        else:
+
+            # Leaving archived status resets the archive flag.
+
+            track.pop(
+                "completed_before_archive",
+                None
+            )
+
         return validate_config(updated)
 
     raise TrackValidationError(
         f"Track not found: {track_id}"
     )
+
 
 
 # ==========================================================
@@ -586,6 +640,134 @@ def save_config(config, path=CONFIG_PATH):
 
     return path
 
+
+# ==========================================================
+# Learning track scheduling
+# ==========================================================
+
+def is_completed(track):
+    """Return whether a track satisfies a prerequisite."""
+
+    return (
+        track["status"] == "completed"
+        or (
+            track["status"] == "archived"
+            and track.get(
+                "completed_before_archive", False
+            )
+        )
+    )
+
+
+def _eligibility_reason(config, track, day, by_id):
+    """Evaluate an already validated learning track."""
+
+    if day < dt.date.fromisoformat(
+        config["start_date"]
+    ):
+        return "not_started"
+
+    if track["status"] != "active":
+        return track["status"]
+
+    prerequisite = track.get("prerequisite")
+
+    if prerequisite:
+
+        required_track = by_id[prerequisite]
+
+        if not is_completed(required_track):
+            return "prerequisite_pending"
+
+    if "start" in track:
+
+        start = dt.date.fromisoformat(
+            track["start"]
+        )
+
+        if day < start:
+            return "before_start"
+
+    if "end" in track:
+
+        end = dt.date.fromisoformat(
+            track["end"]
+        )
+
+        if day > end:
+            return "after_end"
+
+    if day.weekday() not in track.get(
+        "weekdays", list(range(7))
+    ):
+        return "weekday_excluded"
+
+    if day.weekday() == 6:
+        return "rest_day"
+
+    return "eligible"
+
+
+def eligibility_reason(config, track_id, day):
+    """Return the scheduling eligibility reason for a track."""
+
+    validate_config(config)
+
+    by_id = {
+        track["id"]: track
+        for track in config["tracks"]
+    }
+
+    if track_id not in by_id:
+
+        raise TrackValidationError(
+            f"Track not found: {track_id}"
+        )
+
+    return _eligibility_reason(
+        config,
+        by_id[track_id],
+        day,
+        by_id
+    )
+
+
+def is_track_eligible(config, track_id, day):
+    """Return whether a learning track should be scheduled."""
+
+    return eligibility_reason(
+        config,
+        track_id,
+        day
+    ) == "eligible"
+
+
+def get_scheduled_tracks(config, day):
+    """Return all eligible tracks in configuration order."""
+
+    validate_config(config)
+
+    by_id = {
+        track["id"]: track
+        for track in config["tracks"]
+    }
+
+    scheduled = [
+
+        track
+
+        for track in config["tracks"]
+
+        if _eligibility_reason(
+            config,
+            track,
+            day,
+            by_id
+        ) == "eligible"
+
+    ]
+
+    return copy.deepcopy(scheduled)
 
 # ==========================================================
 # Command-line interface
