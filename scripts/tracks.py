@@ -1,12 +1,14 @@
 
 """Learning track configuration and validation."""
 
+import argparse
 import copy
 import datetime as dt
 import json
 import os
 import re
 import stat
+import sys
 import tempfile
 
 from pathlib import Path
@@ -583,3 +585,317 @@ def save_config(config, path=CONFIG_PATH):
             temporary_path.unlink()
 
     return path
+
+
+# ==========================================================
+# Command-line interface
+# ==========================================================
+
+STATUS_COMMANDS = {
+    "activate": "active",
+    "pause": "paused",
+    "resume": "active",
+    "complete": "completed",
+    "archive": "archived"
+}
+
+
+def parse_json_object(value):
+    """Parse a JSON object supplied through the CLI."""
+
+    try:
+
+        result = json.loads(value)
+
+    except json.JSONDecodeError as exc:
+
+        raise argparse.ArgumentTypeError(
+            f"Invalid JSON: {exc}"
+        ) from exc
+
+    if not isinstance(result, dict):
+
+        raise argparse.ArgumentTypeError(
+            "Expected a JSON object"
+        )
+
+    return result
+
+
+def create_parser():
+    """Create the learning track command-line parser."""
+
+    parser = argparse.ArgumentParser(
+        description="Manage Robotics and AI learning tracks"
+    )
+
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=CONFIG_PATH,
+        help="Path to learning configuration"
+    )
+
+    commands = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
+
+    # List tracks
+
+    list_parser = commands.add_parser(
+        "list",
+        help="List learning tracks"
+    )
+
+    list_parser.add_argument(
+        "--status",
+        choices=sorted(VALID_STATUSES)
+    )
+
+    # Show individual track
+
+    show_parser = commands.add_parser(
+        "show",
+        help="Display track details"
+    )
+
+    show_parser.add_argument("track_id")
+
+    # Validate configuration
+
+    commands.add_parser(
+        "validate",
+        help="Validate learning configuration"
+    )
+
+    # Add track
+
+    add_parser = commands.add_parser(
+        "add",
+        help="Create a learning track"
+    )
+
+    add_parser.add_argument(
+        "--data",
+        type=parse_json_object,
+        required=True,
+        help="New track as a JSON object"
+    )
+
+    add_parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Save changes to configuration"
+    )
+
+    # Edit track
+
+    edit_parser = commands.add_parser(
+        "edit",
+        help="Update an existing learning track"
+    )
+
+    edit_parser.add_argument("track_id")
+
+    edit_parser.add_argument(
+        "--data",
+        type=parse_json_object,
+        required=True,
+        help="Fields to update as a JSON object"
+    )
+
+    edit_parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Save changes to configuration"
+    )
+
+    # Status management commands
+
+    for command, status in STATUS_COMMANDS.items():
+
+        status_parser = commands.add_parser(
+            command,
+            help=f"Set track status to {status}"
+        )
+
+        status_parser.add_argument("track_id")
+
+        status_parser.add_argument(
+            "--apply",
+            action="store_true",
+            help="Save changes to configuration"
+        )
+
+    return parser
+
+
+# ==========================================================
+# Terminal output
+# ==========================================================
+
+def print_tracks(tracks):
+    """Display learning tracks in a readable table."""
+
+    print(
+        f"{'ID':16} "
+        f"{'STATUS':12} "
+        f"{'MINUTES':>7}  "
+        "NAME"
+    )
+
+    print("-" * 85)
+
+    for track in tracks:
+
+        print(
+            f"{track['id']:16} "
+            f"{track['status']:12} "
+            f"{track['minutes']:>7}  "
+            f"{track['name']}"
+        )
+
+    print("-" * 85)
+
+    print(f"Total tracks: {len(tracks)}")
+
+
+def print_track(track):
+    """Display detailed track information."""
+
+    print(
+        json.dumps(
+            track,
+            indent=2,
+            ensure_ascii=False
+        )
+    )
+
+
+# ==========================================================
+# Command execution
+# ==========================================================
+
+def main(argv=None):
+    """Execute a learning track management command."""
+
+    parser = create_parser()
+
+    args = parser.parse_args(argv)
+
+    try:
+
+        config = load_config(args.config)
+
+        command = args.command
+
+        # Read-only commands
+
+        if command == "validate":
+
+            print("Configuration validation: PASSED")
+            print(f"Total tracks: {len(config['tracks'])}")
+
+            return 0
+
+        if command == "list":
+
+            print_tracks(
+                list_tracks(config, args.status)
+            )
+
+            return 0
+
+        if command == "show":
+
+            print_track(
+                get_track(config, args.track_id)
+            )
+
+            return 0
+
+        # Modification commands
+
+        if command == "add":
+
+            updated = add_track(
+                config,
+                args.data
+            )
+
+            track_id = args.data["id"]
+
+        elif command == "edit":
+
+            track_id = args.track_id
+
+            updated = update_track(
+                config,
+                track_id,
+                args.data
+            )
+
+        else:
+
+            track_id = args.track_id
+
+            updated = set_track_status(
+                config,
+                track_id,
+                STATUS_COMMANDS[command]
+            )
+
+        # Avoid unnecessary file writes
+
+        if updated == config:
+
+            print("No changes required.")
+
+            return 0
+
+        # Persist only after explicit approval
+
+        if args.apply:
+
+            save_config(
+                updated,
+                args.config
+            )
+
+            print("Changes saved successfully.")
+
+        else:
+
+            print("PREVIEW MODE — no changes saved.")
+
+        print()
+
+        print_track(
+            get_track(updated, track_id)
+        )
+
+        if not args.apply:
+
+            print()
+            print("Use --apply to save these changes.")
+
+        return 0
+
+    except (ValueError, OSError) as exc:
+
+        print(
+            f"Error: {exc}",
+            file=sys.stderr
+        )
+
+        return 1
+
+
+# ==========================================================
+# Application entry point
+# ==========================================================
+
+if __name__ == "__main__":
+
+    raise SystemExit(main())
