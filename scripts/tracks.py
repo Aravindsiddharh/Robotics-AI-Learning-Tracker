@@ -1,0 +1,366 @@
+
+"""Learning track configuration and validation."""
+
+import datetime as dt
+import json
+import re
+
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CONFIG_PATH = ROOT / "config" / "learning.json"
+
+VALID_STATUSES = frozenset({
+    "active",
+    "blocked",
+    "backlog",
+    "completed",
+    "paused",
+    "archived"
+})
+
+TRACK_ID_PATTERN = re.compile(
+    r"^[a-z][a-z0-9_-]*$"
+)
+
+
+# ==========================================================
+# Configuration errors
+# ==========================================================
+
+class TrackValidationError(ValueError):
+    """Raised when learning configuration is invalid."""
+
+
+# ==========================================================
+# Date validation
+# ==========================================================
+
+def validate_date(value, field):
+
+    if not isinstance(value, str):
+        raise TrackValidationError(
+            f"{field} must be a YYYY-MM-DD string"
+        )
+
+    try:
+
+        result = dt.date.fromisoformat(value)
+
+        if result.isoformat() != value:
+            raise ValueError("Non-standard date")
+
+        return result
+
+    except ValueError as exc:
+
+        raise TrackValidationError(
+            f"{field} must be a valid YYYY-MM-DD date"
+        ) from exc
+
+
+# ==========================================================
+# Individual track validation
+# ==========================================================
+
+def validate_track(track):
+
+    if not isinstance(track, dict):
+        raise TrackValidationError(
+            "Each track must be an object"
+        )
+
+    required = (
+        "id",
+        "name",
+        "status",
+        "minutes"
+    )
+
+    for field in required:
+
+        if field not in track:
+            raise TrackValidationError(
+                f"Missing required track field: {field}"
+            )
+
+    track_id = track["id"]
+
+    if (
+        not isinstance(track_id, str)
+        or not TRACK_ID_PATTERN.fullmatch(track_id)
+    ):
+        raise TrackValidationError(
+            f"Invalid track ID: {track_id}"
+        )
+
+    name = track["name"]
+
+    if (
+        not isinstance(name, str)
+        or not name.strip()
+        or "\n" in name
+        or "\r" in name
+    ):
+        raise TrackValidationError(
+            f"{track_id}: name must be non-empty "
+            "and single-line"
+        )
+
+    status = track["status"]
+
+    if (
+        not isinstance(status, str)
+        or status not in VALID_STATUSES
+    ):
+        raise TrackValidationError(
+            f"{track_id}: invalid status"
+        )
+
+    minutes = track["minutes"]
+
+    if type(minutes) is not int or minutes <= 0:
+        raise TrackValidationError(
+            f"{track_id}: minutes must be a positive integer"
+        )
+
+    # Validate optional scheduling dates
+
+    start = None
+    end = None
+
+    if "start" in track:
+
+        start = validate_date(
+            track["start"],
+            f"{track_id}.start"
+        )
+
+    if "end" in track:
+
+        end = validate_date(
+            track["end"],
+            f"{track_id}.end"
+        )
+
+    if start and end and start > end:
+        raise TrackValidationError(
+            f"{track_id}: start date is after end date"
+        )
+
+    # Validate permitted weekdays
+
+    if "weekdays" in track:
+
+        weekdays = track["weekdays"]
+
+        if (
+            not isinstance(weekdays, list)
+            or not weekdays
+            or any(
+                type(day) is not int
+                or not 0 <= day <= 6
+                for day in weekdays
+            )
+        ):
+            raise TrackValidationError(
+                f"{track_id}: weekdays must contain "
+                "integers from 0 to 6"
+            )
+
+        if len(weekdays) != len(set(weekdays)):
+            raise TrackValidationError(
+                f"{track_id}: duplicate weekdays"
+            )
+
+    # Validate optional fixed time label
+
+    if "time" in track:
+
+        value = track["time"]
+
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or "\n" in value
+            or "\r" in value
+        ):
+            raise TrackValidationError(
+                f"{track_id}: invalid time label"
+            )
+
+    # Validate optional prerequisite
+
+    if "prerequisite" in track:
+
+        prerequisite = track["prerequisite"]
+
+        if (
+            not isinstance(prerequisite, str)
+            or not TRACK_ID_PATTERN.fullmatch(prerequisite)
+        ):
+            raise TrackValidationError(
+                f"{track_id}: invalid prerequisite"
+            )
+
+        if prerequisite == track_id:
+            raise TrackValidationError(
+                f"{track_id}: cannot depend on itself"
+            )
+
+    # Validate optional classification keywords
+
+    if "keywords" in track:
+
+        keywords = track["keywords"]
+
+        if (
+            not isinstance(keywords, list)
+            or not keywords
+            or any(
+                not isinstance(keyword, str)
+                or not keyword.strip()
+                for keyword in keywords
+            )
+        ):
+            raise TrackValidationError(
+                f"{track_id}: invalid keywords"
+            )
+
+        normalized = [
+            keyword.strip().casefold()
+            for keyword in keywords
+        ]
+
+        if len(normalized) != len(set(normalized)):
+            raise TrackValidationError(
+                f"{track_id}: duplicate keywords"
+            )
+
+    return track
+
+
+# ==========================================================
+# Prerequisite validation
+# ==========================================================
+
+def validate_dependencies(tracks):
+
+    by_id = {
+        track["id"]: track
+        for track in tracks
+    }
+
+    for track in tracks:
+
+        prerequisite = track.get("prerequisite")
+
+        if prerequisite and prerequisite not in by_id:
+            raise TrackValidationError(
+                f"{track['id']}: unknown prerequisite "
+                f"{prerequisite}"
+            )
+
+    # Detect circular prerequisites
+
+    for track in tracks:
+
+        visited = set()
+
+        current = track["id"]
+
+        while current:
+
+            if current in visited:
+                raise TrackValidationError(
+                    f"Circular prerequisite involving {current}"
+                )
+
+            visited.add(current)
+
+            current = by_id[current].get(
+                "prerequisite"
+            )
+
+
+# ==========================================================
+# Full configuration validation
+# ==========================================================
+
+def validate_config(config):
+
+    if not isinstance(config, dict):
+        raise TrackValidationError(
+            "Learning configuration must be an object"
+        )
+
+    for field in ("start_date", "timezone", "tracks"):
+
+        if field not in config:
+            raise TrackValidationError(
+                f"Missing configuration field: {field}"
+            )
+
+    validate_date(
+        config["start_date"],
+        "start_date"
+    )
+
+    timezone = config["timezone"]
+
+    if not isinstance(timezone, str):
+        raise TrackValidationError(
+            "Timezone must be a string"
+        )
+
+    try:
+        ZoneInfo(timezone)
+
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+
+        raise TrackValidationError(
+            f"Invalid timezone: {timezone}"
+        ) from exc
+
+    tracks = config["tracks"]
+
+    if not isinstance(tracks, list):
+        raise TrackValidationError(
+            "Tracks must be a list"
+        )
+
+    identifiers = set()
+
+    for track in tracks:
+
+        validate_track(track)
+
+        track_id = track["id"]
+
+        if track_id in identifiers:
+            raise TrackValidationError(
+                f"Duplicate track ID: {track_id}"
+            )
+
+        identifiers.add(track_id)
+
+    validate_dependencies(tracks)
+
+    return config
+
+
+# ==========================================================
+# Configuration loading
+# ==========================================================
+
+def load_config(path=CONFIG_PATH):
+
+    path = Path(path)
+
+    with path.open(encoding="utf-8") as file:
+        config = json.load(file)
+
+    return validate_config(config)
