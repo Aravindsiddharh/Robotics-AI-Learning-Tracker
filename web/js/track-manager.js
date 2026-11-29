@@ -23,6 +23,11 @@ export const VALID_STATUSES = Object.freeze([
 
 const TRACK_ID_PATTERN = /^[a-z][a-z0-9_-]*$/;
 
+const RESERVED_TRACK_IDS = new Set([
+    "rest",
+    "review",
+    "other"
+]);
 
 // ==========================================================
 // Configuration validation error
@@ -174,6 +179,13 @@ export function validateTrack(track) {
 
         throw new TrackValidationError(
             `Invalid track ID: ${trackId}`
+        );
+    }
+
+    if (RESERVED_TRACK_IDS.has(trackId)) {
+
+        throw new TrackValidationError(
+            `Reserved track ID: ${trackId}`
         );
     }
 

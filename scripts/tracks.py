@@ -32,7 +32,11 @@ TRACK_ID_PATTERN = re.compile(
     r"^[a-z][a-z0-9_-]*$"
 )
 
-
+RESERVED_TRACK_IDS = frozenset({
+    "rest",
+    "review",
+    "other"
+})
 # ==========================================================
 # Configuration errors
 # ==========================================================
@@ -101,6 +105,12 @@ def validate_track(track):
     ):
         raise TrackValidationError(
             f"Invalid track ID: {track_id}"
+        )
+
+    if track_id in RESERVED_TRACK_IDS:
+
+        raise TrackValidationError(
+            f"Reserved track ID: {track_id}"
         )
 
     name = track["name"]
