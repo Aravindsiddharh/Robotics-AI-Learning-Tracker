@@ -5,6 +5,14 @@ import json
 
 from pathlib import Path
 
+if __package__:
+
+    from .tracks import is_completed
+
+else:
+
+    from tracks import is_completed
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -105,21 +113,24 @@ def progress_bar(value, width=10):
 # Determine learning track status
 # ==========================================================
 
-def effective_status(track, reference_date, tracks):
+
+def effective_status(
+    track,
+    reference_date,
+    tracks,
+    start_date=None
+):
+    """Determine the effective lifecycle status of a track."""
 
     status = track.get("status", "backlog")
 
-    if status == "completed":
+    # Explicit lifecycle statuses take precedence.
 
-        return "Completed"
+    if status != "active":
 
-    if status == "blocked":
+        return status.capitalize()
 
-        return "Blocked"
-
-    if status == "backlog":
-
-        return "Backlog"
+    # Check prerequisite completion.
 
     prerequisite = track.get("prerequisite")
 
@@ -134,16 +145,21 @@ def effective_status(track, reference_date, tracks):
             None
         )
 
-        if (
-            required is None
-            or required.get("status") != "completed"
-        ):
+        if required is None or not is_completed(required):
 
             return "Blocked"
 
-    start = track.get("start")
+    # Respect the global learning start date.
 
-    end = track.get("end")
+    if start_date:
+
+        if reference_date < dt.date.fromisoformat(start_date):
+
+            return "Scheduled"
+
+    # Respect the individual track start date.
+
+    start = track.get("start")
 
     if start:
 
@@ -151,17 +167,17 @@ def effective_status(track, reference_date, tracks):
 
             return "Scheduled"
 
+    # Respect the individual track end date.
+
+    end = track.get("end")
+
     if end:
 
         if reference_date > dt.date.fromisoformat(end):
 
             return "Schedule ended"
 
-    if status == "active":
-
-        return "Active"
-
-    return status.capitalize()
+    return "Active"
 
 
 # ==========================================================
@@ -336,7 +352,8 @@ def generate_tracks(analytics, learning_config):
         status = effective_status(
             track,
             reference_date,
-            tracks
+            tracks,
+            start_date=learning_config.get("start_date")
         )
 
         schedule = format_track_schedule(track)

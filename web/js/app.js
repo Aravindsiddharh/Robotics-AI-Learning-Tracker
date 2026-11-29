@@ -1,8 +1,8 @@
-
 import {
     loadData,
     filterData,
-    percentage
+    percentage,
+    trackStatus
 } from "./data.js";
 
 import {
@@ -192,37 +192,6 @@ function overview(view) {
 }
 
 
-function trackStatus(track, today) {
-
-    if (track.status !== "active") {
-        return track.status;
-    }
-
-    if (track.prerequisite) {
-
-        const required = data.learning.tracks.find(
-            t => t.id === track.prerequisite
-        );
-
-        if (required?.status !== "completed") {
-            return "blocked";
-        }
-    }
-
-    const start = track.start ||
-        data.learning.start_date;
-
-    if (today < start) {
-        return "scheduled";
-    }
-
-    if (track.end && today > track.end) {
-        return "schedule ended";
-    }
-
-    return "active";
-}
-
 
 function learning(view) {
 
@@ -238,7 +207,9 @@ function learning(view) {
         );
 
         const status = trackStatus(
-            track, view.today
+            track,
+            view.today,
+            data.learning
         );
 
         return `
@@ -388,6 +359,7 @@ function calendar(view) {
 }
 
 
+
 function backlog(view) {
 
     const rows = view.backlog.map(task => [
@@ -408,23 +380,40 @@ function backlog(view) {
         .filter(track =>
 
             ["blocked", "backlog"].includes(
-                trackStatus(track, view.today)
+                trackStatus(
+                    track,
+                    view.today,
+                    data.learning
+                )
             )
         )
         .map(track => [
             e(track.name),
-            e(trackStatus(track, view.today)),
+
+            e(trackStatus(
+                track,
+                view.today,
+                data.learning
+            )),
+
             e(track.prerequisite || "None")
         ]);
 
     return panel(
         `Pending tasks (${rows.length})`,
-        table(["Date", "Track", "Task", "Issue"], rows)
+        table(
+            ["Date", "Track", "Task", "Issue"],
+            rows
+        )
     ) + panel(
         "Upcoming learning tracks",
-        table(["Track", "Status", "Prerequisite"], upcoming)
+        table(
+            ["Track", "Status", "Prerequisite"],
+            upcoming
+        )
     );
 }
+
 
 
 function reports() {

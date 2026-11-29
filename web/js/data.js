@@ -264,6 +264,85 @@ export function classifyTask(
 
 
 // ==========================================================
+// Determine prerequisite completion
+// ==========================================================
+
+export function isTrackCompleted(track) {
+
+    if (!track) {
+
+        return false;
+    }
+
+    return (
+
+        track.status === "completed" ||
+
+        (
+            track.status === "archived" &&
+            track.completed_before_archive === true
+        )
+    );
+}
+
+
+// ==========================================================
+// Determine effective learning track status
+// ==========================================================
+
+export function trackStatus(track, today, config) {
+
+    const status = track.status ?? "backlog";
+
+    // Explicit lifecycle statuses take precedence.
+
+    if (status !== "active") {
+
+        return status;
+    }
+
+    // Check prerequisite completion.
+
+    if (track.prerequisite) {
+
+        const required = (config.tracks || []).find(
+            item => item.id === track.prerequisite
+        );
+
+        if (!isTrackCompleted(required)) {
+
+            return "blocked";
+        }
+    }
+
+    // Respect the global learning start date.
+
+    if (
+        config.start_date &&
+        today < config.start_date
+    ) {
+
+        return "scheduled";
+    }
+
+    // Respect the individual track start date.
+
+    if (track.start && today < track.start) {
+
+        return "scheduled";
+    }
+
+    // Respect the individual track end date.
+
+    if (track.end && today > track.end) {
+
+        return "schedule ended";
+    }
+
+    return "active";
+}
+
+// ==========================================================
 // Safe percentage calculation
 // ==========================================================
 
