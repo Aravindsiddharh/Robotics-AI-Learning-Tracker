@@ -1,7 +1,7 @@
 
 import copy
 import unittest
-
+from contextlib import nullcontext
 from unittest.mock import patch
 
 from scripts.configuration import (
@@ -137,6 +137,14 @@ class TestConfigurationTransport(unittest.TestCase):
             return_value=None
         )
 
+        lock_patcher = patch(
+            "scripts.configuration_git.configuration_operation_lock",
+            side_effect=lambda *args, **kwargs: nullcontext()
+        )
+
+        self.operation_lock = lock_patcher.start()
+
+        self.addCleanup(lock_patcher.stop)
 
     def start_patch(self, name, **kwargs):
 

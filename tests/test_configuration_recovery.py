@@ -1,7 +1,7 @@
 
 import copy
 import unittest
-
+from contextlib import nullcontext
 from unittest.mock import patch
 
 from scripts.configuration import (
@@ -123,7 +123,7 @@ class TestConfigurationRecovery(unittest.TestCase):
         )
 
         self.transport = self.start_patch(
-            "submit_prepared_configuration",
+            "_submit_prepared_configuration",
             return_value={
                 "pushed": True,
                 "pull_request_created": True,
@@ -131,6 +131,14 @@ class TestConfigurationRecovery(unittest.TestCase):
             }
         )
 
+        lock_patcher = patch(
+            "scripts.configuration_git.configuration_operation_lock",
+            side_effect=lambda *args, **kwargs: nullcontext()
+        )
+
+        self.operation_lock = lock_patcher.start()
+
+        self.addCleanup(lock_patcher.stop)
 
     def start_patch(self, name, **kwargs):
 

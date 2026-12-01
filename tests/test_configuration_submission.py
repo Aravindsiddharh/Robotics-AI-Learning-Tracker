@@ -91,7 +91,10 @@ class TestConfigurationSubmission(unittest.TestCase):
         self.prepared = {
             "base_commit": "a" * 40,
             "submission_branch": self.branch,
-            "commit": "b" * 40
+            "commit": "b" * 40,
+            "local_commit_created": True,
+            "submission_branch_created": True,
+            "reused_existing_commit": False,
         }
 
         self.transport = {
@@ -413,6 +416,7 @@ class TestConfigurationSubmission(unittest.TestCase):
             "preview": False,
             "local_commit_created": True,
             "submission_branch_created": True,
+            "reused_existing_commit": False,
             "submission_branch": self.branch,
             "submission_commit": "b" * 40,
             "pushed": True,
@@ -437,6 +441,82 @@ class TestConfigurationSubmission(unittest.TestCase):
         self.assertIn(
             self.transport["pull_request"]["url"],
             output
+        )
+
+
+    def test_new_submission_reporting(self):
+
+        with patch(
+            f"{MODULE}.preview_configuration_submission",
+            return_value=copy.deepcopy(self.preview)
+        ), patch(
+            f"{MODULE}.prepare_configuration_commit",
+            return_value=copy.deepcopy(self.prepared)
+        ), patch(
+            f"{MODULE}.submit_prepared_configuration",
+            return_value=copy.deepcopy(self.transport)
+        ):
+
+            result = submit_configuration(
+                self.submission,
+                apply=True
+            )
+
+        self.assertIs(
+            result["local_commit_created"],
+            True
+        )
+
+        self.assertIs(
+            result["submission_branch_created"],
+            True
+        )
+
+        self.assertIs(
+            result["reused_existing_commit"],
+            False
+        )
+
+
+    def test_reused_submission_reporting(self):
+
+        prepared = copy.deepcopy(self.prepared)
+
+        prepared.update({
+            "local_commit_created": False,
+            "submission_branch_created": False,
+            "reused_existing_commit": True
+        })
+
+        with patch(
+            f"{MODULE}.preview_configuration_submission",
+            return_value=copy.deepcopy(self.preview)
+        ), patch(
+            f"{MODULE}.prepare_configuration_commit",
+            return_value=prepared
+        ), patch(
+            f"{MODULE}.submit_prepared_configuration",
+            return_value=copy.deepcopy(self.transport)
+        ):
+
+            result = submit_configuration(
+                self.submission,
+                apply=True
+            )
+
+        self.assertIs(
+            result["local_commit_created"],
+            False
+        )
+
+        self.assertIs(
+            result["submission_branch_created"],
+            False
+        )
+
+        self.assertIs(
+            result["reused_existing_commit"],
+            True
         )
 
 

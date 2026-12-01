@@ -1,13 +1,11 @@
-
 #!/usr/bin/env python3
 
 """
 Git and GitHub integration for learning configuration persistence.
 
-This module provides authenticated repository inspection
-and remote configuration retrieval.
-
-Repository write operations are not enabled at this stage.
+This module provides authenticated repository inspection, remote
+configuration retrieval, isolated commit preparation and explicitly
+authorized GitHub submission and recovery.
 """
 
 import base64
@@ -47,6 +45,13 @@ if __package__:
 
     from .tracks import validate_config
 
+    from .configuration_identity import (
+        create_submission_identity,
+        create_deterministic_submission_branch,
+        is_deterministic_submission_branch
+    )
+
+    from .configuration_lock import submission_lock
 else:
 
     from configuration import (
@@ -64,6 +69,14 @@ else:
     )
 
     from tracks import validate_config
+
+    from configuration_identity import (
+        create_submission_identity,
+        create_deterministic_submission_branch,
+        is_deterministic_submission_branch
+    )
+
+    from configuration_lock import submission_lock
 
 
 
@@ -263,6 +276,53 @@ def get_repository_root(cwd=ROOT):
     )
 
     return Path(output.strip()).resolve()
+
+
+# ==========================================================
+# Shared Git repository directory
+# ==========================================================
+
+def get_git_common_directory(cwd=ROOT):
+
+    output = run_command(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=cwd
+    ).strip()
+
+    if not output:
+        raise GitIntegrationError(
+            "Unable to determine Git common directory"
+        )
+
+    directory = Path(output)
+
+    if not directory.is_absolute():
+        raise GitIntegrationError(
+            "Git common directory must be absolute"
+        )
+
+    if not directory.is_dir():
+        raise GitIntegrationError(
+            "Git common directory does not exist"
+        )
+
+    return directory.resolve()
+
+
+# ==========================================================
+# Submission-specific repository lock
+# ==========================================================
+
+def configuration_operation_lock(submission, cwd=ROOT):
+
+    identity = create_submission_identity(
+        submission,
+        EXPECTED_REPOSITORY
+    )
+
+    common_directory = get_git_common_directory(cwd=cwd)
+
+    return submission_lock(common_directory, identity)
 
 
 # ==========================================================
@@ -1076,7 +1136,11 @@ def isolated_worktree(commit, cwd=ROOT):
 SUBMISSION_BRANCH_PREFIX = "configuration/update-"
 
 SUBMISSION_BRANCH_PATTERN = re.compile(
-    r"configuration/update-[0-9]{8}-[0-9]{6}-[a-f0-9]{12}"
+    r"configuration/(?:"
+    r"update-[0-9]{8}-[0-9]{6}-[a-f0-9]{12}"
+    r"|"
+    r"submission-[a-f0-9]{64}"
+    r")"
 )
 
 
@@ -1661,10 +1725,177 @@ def commit_submission_configuration(
 
 
 # ==========================================================
+# Inspect an existing local submission branch
+# ==========================================================
+
+def find_local_submission_commit(branch, cwd=ROOT):
+
+    validate_submission_branch(branch)
+
+    reference = f"refs/heads/{branch}"
+
+    output = run_command(
+        [
+            "git",
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            reference
+        ],
+        cwd=cwd
+    )
+
+    matches = []
+
+    for line in output.splitlines():
+
+        fields = line.strip().split()
+
+        if len(fields) != 2:
+
+            raise ConfigurationCommitError(
+                "Invalid local branch inspection output"
+            )
+
+        ref, commit = fields
+
+        if ref == reference:
+
+            matches.append(
+                validate_commit_identifier(commit)
+            )
+
+    if not matches:
+
+        return None
+
+    if len(matches) != 1:
+
+        raise ConfigurationCommitError(
+            "Multiple matching submission references"
+        )
+
+    return matches[0]
+
+
+
+# ==========================================================
+# Reuse an existing deterministic submission commit
+# ==========================================================
+
+def reuse_existing_submission(
+    submission,
+    branch,
+    commit,
+    cwd=ROOT
+):
+
+    package = copy.deepcopy(submission)
+
+    validate_submission_branch(branch)
+
+    validate_commit_identifier(commit)
+
+    expected_branch = (
+        create_deterministic_submission_branch(
+            package,
+            EXPECTED_REPOSITORY
+        )
+    )
+
+    if branch != expected_branch:
+
+        raise ConfigurationCommitError(
+            "Existing submission branch identity mismatch"
+        )
+
+    parents = run_command(
+        [
+            "git",
+            "rev-list",
+            "--parents",
+            "-n",
+            "1",
+            commit
+        ],
+        cwd=cwd
+    ).strip().split()
+
+    if (
+        len(parents) != 2
+        or parents[0] != commit
+    ):
+
+        raise ConfigurationCommitError(
+            "Existing submission commit must have "
+            "exactly one parent"
+        )
+
+    base_commit = validate_commit_identifier(
+        parents[1]
+    )
+
+    prepared = {
+
+        "repository": EXPECTED_REPOSITORY,
+
+        "base_branch": DEFAULT_BRANCH,
+
+        "base_commit": base_commit,
+
+        "submission_branch": branch,
+
+        "commit": commit,
+
+        "base_fingerprint":
+            package["base_fingerprint"],
+
+        "proposed_fingerprint":
+            package["proposed_fingerprint"],
+
+        "changed_files": [
+            CONFIGURATION_TARGET
+        ],
+
+        "pushed": False,
+
+        "pull_request_created": False
+    }
+
+    # Revalidate the original configuration, proposed
+    # configuration, branch identity and commit contents.
+
+    verify_prepared_submission(
+        package,
+        prepared,
+        cwd=cwd
+    )
+
+    prepared.update({
+        "local_commit_created": False,
+        "submission_branch_created": False,
+        "reused_existing_commit": True
+    })
+
+    return prepared
+
+
+# ==========================================================
 # Prepare a local configuration commit
 # ==========================================================
 
 def prepare_configuration_commit(
+    submission,
+    cwd=ROOT
+):
+
+    package = copy.deepcopy(submission)
+
+    with configuration_operation_lock(package, cwd=cwd):
+
+        return _prepare_configuration_commit(package, cwd=cwd)
+
+
+def _prepare_configuration_commit(
     submission,
     cwd=ROOT
 ):
@@ -1695,7 +1926,24 @@ def prepare_configuration_commit(
         cwd=cwd
     )
 
-    branch = generate_submission_branch()
+    branch = create_deterministic_submission_branch(
+        package,
+        EXPECTED_REPOSITORY
+    )
+
+    existing_commit = find_local_submission_commit(
+        branch,
+        cwd=cwd
+    )
+
+    if existing_commit is not None:
+
+        return reuse_existing_submission(
+            package,
+            branch,
+            existing_commit,
+            cwd=cwd
+        )
 
     with isolated_worktree(
         base_commit,
@@ -1736,7 +1984,10 @@ def prepare_configuration_commit(
         "proposed_fingerprint": package["proposed_fingerprint"],
         "changed_files": [CONFIGURATION_TARGET],
         "pushed": False,
-        "pull_request_created": False
+        "pull_request_created": False,
+        "local_commit_created": True,
+        "submission_branch_created": True,
+        "reused_existing_commit": False,
     }
 
 
@@ -1846,6 +2097,25 @@ def verify_prepared_submission(
     branch = validate_submission_branch(
         result["submission_branch"]
     )
+
+
+    # A deterministic branch must belong to the exact
+    # configuration proposal being submitted.
+
+    if is_deterministic_submission_branch(branch):
+
+        expected_branch = (
+            create_deterministic_submission_branch(
+                package,
+                EXPECTED_REPOSITORY
+            )
+        )
+
+        if branch != expected_branch:
+
+            raise ConfigurationTransportError(
+                "Prepared submission branch identity mismatch"
+            )
 
     commit = validate_commit_identifier(
         result["commit"]
@@ -2375,6 +2645,38 @@ def submit_prepared_configuration(
 
     preparation = copy.deepcopy(prepared)
 
+    # Preview operations do not acquire write locks.
+    if apply is not True:
+
+        return _submit_prepared_configuration(
+            package,
+            preparation,
+            cwd=cwd,
+            apply=False
+        )
+
+    # Hold the lock across validation and any resulting writes.
+    with configuration_operation_lock(package, cwd=cwd):
+
+        return _submit_prepared_configuration(
+            package,
+            preparation,
+            cwd=cwd,
+            apply=True
+        )
+
+
+def _submit_prepared_configuration(
+    submission,
+    prepared,
+    cwd=ROOT,
+    apply=False
+):
+
+    package = copy.deepcopy(submission)
+
+    preparation = copy.deepcopy(prepared)
+
     result = preview_configuration_transport(
         package,
         preparation,
@@ -2520,9 +2822,14 @@ def submit_configuration(
 
         "preview": False,
 
-        "local_commit_created": True,
+        "local_commit_created":
+            prepared["local_commit_created"],
 
-        "submission_branch_created": True,
+        "submission_branch_created":
+            prepared["submission_branch_created"],
+
+        "reused_existing_commit":
+            prepared["reused_existing_commit"],
 
         "base_commit": prepared["base_commit"],
 
@@ -2901,6 +3208,38 @@ def resume_configuration_submission(
 
     preparation = copy.deepcopy(prepared)
 
+    # Preview operations do not acquire write locks.
+    if apply is not True:
+
+        return _resume_configuration_submission(
+            package,
+            preparation,
+            cwd=cwd,
+            apply=False
+        )
+
+    # Hold the lock across validation and any resulting writes.
+    with configuration_operation_lock(package, cwd=cwd):
+
+        return _resume_configuration_submission(
+            package,
+            preparation,
+            cwd=cwd,
+            apply=True
+        )
+
+
+def _resume_configuration_submission(
+    submission,
+    prepared,
+    cwd=ROOT,
+    apply=False
+):
+
+    package = copy.deepcopy(submission)
+
+    preparation = copy.deepcopy(prepared)
+
     recovery = inspect_submission_recovery(
         package,
         preparation,
@@ -2943,7 +3282,7 @@ def resume_configuration_submission(
     # Reuse the verified prepared submission.
     # Do not generate a new branch or local commit.
 
-    transport = submit_prepared_configuration(
+    transport = _submit_prepared_configuration(
         package,
         preparation,
         cwd=cwd,

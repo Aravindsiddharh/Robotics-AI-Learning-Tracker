@@ -1451,7 +1451,7 @@ def create_parser():
 
         "submit",
 
-        help="Preview or submit configuration changes to GitHub"
+        help="Preview configuration changes against GitHub"
     )
 
     submit_parser.add_argument(
@@ -1480,6 +1480,92 @@ def create_parser():
 
         help="Display submission result as JSON"
     )
+
+
+    # ======================================================
+    # Prepare configuration submission
+    # ======================================================
+
+    prepare_parser = subparsers.add_parser(
+        "prepare",
+        help="Prepare a local submission commit and receipt"
+    )
+
+    prepare_parser.add_argument(
+        "submission",
+        help="Path to the configuration submission package"
+    )
+
+    prepare_parser.add_argument(
+        "--receipt",
+        required=True,
+        help="Destination for the recovery receipt"
+    )
+
+    prepare_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print structured JSON output"
+    )
+
+    # ======================================================
+    # Inspect configuration submission recovery
+    # ======================================================
+
+    recover_parser = subparsers.add_parser(
+        "recover",
+        help="Inspect an existing prepared submission"
+    )
+
+    recover_parser.add_argument(
+        "submission",
+        help="Path to the configuration submission package"
+    )
+
+    recover_parser.add_argument(
+        "--receipt",
+        required=True,
+        help="Path to the existing recovery receipt"
+    )
+
+    recover_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print structured JSON output"
+    )
+
+    # ======================================================
+    # Resume configuration submission
+    # ======================================================
+
+    resume_parser = subparsers.add_parser(
+        "resume",
+        help="Resume an existing prepared submission"
+    )
+
+    resume_parser.add_argument(
+        "submission",
+        help="Path to the configuration submission package"
+    )
+
+    resume_parser.add_argument(
+        "--receipt",
+        required=True,
+        help="Path to the existing recovery receipt"
+    )
+
+    resume_parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Authorize remote branch and draft PR creation"
+    )
+
+    resume_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print structured JSON output"
+    )
+
 
     return parser
 
@@ -1685,6 +1771,15 @@ def main(argv=None):
 
         elif args.command == "submit":
 
+            if args.apply:
+
+                raise ConfigurationError(
+                    "Direct submit --apply is disabled. "
+                    "Use prepare --receipt RECEIPT followed by "
+                    "resume --receipt RECEIPT --apply."
+                )
+
+
             if __package__:
 
                 from .configuration_git import (
@@ -1705,7 +1800,7 @@ def main(argv=None):
 
             result = submit_configuration(
                 submission,
-                apply=args.apply
+                apply=False
             )
 
             if args.json:
@@ -1727,6 +1822,76 @@ def main(argv=None):
                     )
                 )
 
+
+        # ==================================================
+        # Receipt-based configuration submission
+        # ==================================================
+
+        elif args.command in (
+            "prepare",
+            "recover",
+            "resume"
+        ):
+
+            if __package__:
+
+                from .configuration_recovery_cli import (
+                    prepare_submission_receipt,
+                    recover_submission_receipt,
+                    resume_submission_receipt
+                )
+
+            else:
+
+                from configuration_recovery_cli import (
+                    prepare_submission_receipt,
+                    recover_submission_receipt,
+                    resume_submission_receipt
+                )
+
+            submission = load_submission(
+                args.submission
+            )
+
+            if args.command == "prepare":
+
+                result = prepare_submission_receipt(
+                    submission,
+                    args.receipt
+                )
+
+            elif args.command == "recover":
+
+                result = recover_submission_receipt(
+                    submission,
+                    args.receipt
+                )
+
+            else:
+
+                result = resume_submission_receipt(
+                    submission,
+                    args.receipt,
+                    apply=args.apply
+                )
+
+            if not args.json:
+
+                print(
+                    "Configuration operation: "
+                    + args.command
+                )
+
+                print("=" * 60)
+
+            print(
+                json.dumps(
+                    result,
+                    indent=2,
+                    ensure_ascii=True,
+                    allow_nan=False
+                )
+            )
 
         return 0
 
