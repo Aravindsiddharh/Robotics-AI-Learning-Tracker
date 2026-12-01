@@ -11,9 +11,9 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 <!-- DASHBOARD:START -->
 
-**Learning begins on 01 December 2026.**
+**Learning plan is in progress.**
 
-**Analytics as of:** 30 November 2026
+**Analytics as of:** 01 December 2026
 
 ### Overall Performance
 
@@ -39,7 +39,7 @@ An automated personal learning management system for Robotics, Artificial Intell
 | Machine Learning | Active | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | Robotics — Coursera | Active | 45 min | 0/0 | ░░░░░░░░░░ N/A |
 | Mathematics for ML — Coursera | Active | 30 min | 0/0 | ░░░░░░░░░░ N/A |
-| Isaac Sim Self-Driving Car | Scheduled | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 0/0 | ░░░░░░░░░░ N/A |
+| Isaac Sim Self-Driving Car | Active | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 0/0 | ░░░░░░░░░░ N/A |
 | GitHub documentation | Active | 15 min | 0/0 | ░░░░░░░░░░ N/A |
 | Deep Learning | Blocked | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | Self-Driving Cars Specialization — Coursera | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
