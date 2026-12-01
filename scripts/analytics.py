@@ -7,8 +7,15 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from progress import calculate_progress
-from commits import calculate_statistics
+if __package__:
+
+    from .progress import calculate_progress
+    from .commits import calculate_statistics
+
+else:
+
+    from progress import calculate_progress
+    from commits import calculate_statistics
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -182,10 +189,11 @@ def calculate_time_analytics(records):
 
 
 # ==========================================================
-# Classify individual learning tasks
+# Legacy learning task classification
 # ==========================================================
 
-def classify_task(description):
+def classify_legacy_task(description):
+    """Provide compatibility with older learning records."""
 
     text = description.lower()
 
@@ -251,10 +259,108 @@ def classify_task(description):
 
 
 # ==========================================================
+# Configuration-driven learning task classification
+# ==========================================================
+
+def classify_task(description, config=None, track_id=None):
+    """Classify tasks using stable IDs and configured metadata."""
+
+    # Permanent identifiers have the highest priority.
+
+    if isinstance(track_id, str) and track_id.strip():
+
+        return track_id.strip()
+
+    text = description.strip().lower()
+
+    # Handle system-generated activities.
+
+    if text.startswith(
+        "rest / optional revision"
+    ):
+
+        return "rest"
+
+    if text.startswith("weekly review"):
+
+        return "review"
+
+    # Configuration-driven classification.
+
+    if config is not None:
+
+        tracks = config.get("tracks", [])
+
+        name_matches = []
+
+        for track in tracks:
+
+            name = track["name"].strip().lower()
+
+            if name and (
+                text == name
+                or text.startswith(name + " — ")
+                or text.startswith(name + " (")
+            ):
+
+                name_matches.append((
+                    len(name),
+                    track["id"]
+                ))
+
+        # Prefer the longest matching configured name.
+
+        if name_matches:
+
+            name_matches.sort(
+                key=lambda item: (
+                    -item[0],
+                    item[1]
+                )
+            )
+
+            return name_matches[0][1]
+
+        # Match configurable classification keywords.
+
+        keyword_matches = []
+
+        for track in tracks:
+
+            for keyword in track.get("keywords", []):
+
+                normalized = keyword.strip().lower()
+
+                if normalized and normalized in text:
+
+                    keyword_matches.append((
+                        len(normalized),
+                        track["id"]
+                    ))
+
+        # Prefer more specific, longer keywords.
+
+        if keyword_matches:
+
+            keyword_matches.sort(
+                key=lambda item: (
+                    -item[0],
+                    item[1]
+                )
+            )
+
+            return keyword_matches[0][1]
+
+    # Backward compatibility for older learning records.
+
+    return classify_legacy_task(description)
+
+
+# ==========================================================
 # Individual learning track performance
 # ==========================================================
 
-def calculate_track_analytics(records):
+def calculate_track_analytics(records, config=None):
 
     tracks = defaultdict(
         lambda: {
@@ -270,7 +376,9 @@ def calculate_track_analytics(records):
         for task in record.get("tasks", []):
 
             track = classify_task(
-                task["description"]
+                task["description"],
+                config=config,
+                track_id=task.get("track_id")
             )
 
             values = tracks[track]
@@ -303,7 +411,7 @@ def calculate_track_analytics(records):
 # Pending task backlog
 # ==========================================================
 
-def calculate_backlog(records):
+def calculate_backlog(records, config=None):
 
     backlog = []
 
@@ -315,7 +423,9 @@ def calculate_backlog(records):
                 continue
 
             track = classify_task(
-                task["description"]
+                task["description"],
+                config=config,
+                track_id=task.get("track_id")
             )
 
             if track == "rest":
@@ -397,7 +507,7 @@ def calculate_daily_activity(records, commits):
 # Unified analytics engine
 # ==========================================================
 
-def build_analytics(records, commits, today):
+def build_analytics(records, commits, today, config=None):
 
     records = [
         record for record in records
@@ -418,14 +528,20 @@ def build_analytics(records, commits, today):
 
         "time_management": calculate_time_analytics(records),
 
-        "learning_tracks": calculate_track_analytics(records),
+        "learning_tracks": calculate_track_analytics(
+            records,
+            config=config
+        ),
 
         "technical_development": calculate_statistics(
             commits,
             today
         ),
 
-        "backlog": calculate_backlog(records),
+        "backlog": calculate_backlog(
+            records,
+            config=config
+        ),
 
         "daily_activity": calculate_daily_activity(
             records,
@@ -486,7 +602,8 @@ def main():
     analytics = build_analytics(
         records,
         commits,
-        today
+        today,
+        config=config
     )
 
     output = json.dumps(

@@ -146,7 +146,8 @@ progress and technical development.
 | Daily Activity | Historical daily learning records |
 | Backlog | Pending tasks and upcoming learning tracks |
 | Reports | Weekly and monthly learning reports |
-| Settings | Read-only configuration viewer |
+| Settings | Configuration viewer |
+| Manage Tracks | Add, edit and review learning track proposals |
 
 ### Dashboard Features
 
@@ -204,9 +205,44 @@ The dashboard uses:
 Node.js is required only for automated development
 testing, not for running the dashboard.
 
-The dashboard is read-only in v2.0.0.
-Learning tasks and configuration changes are managed
-through GitHub and the configuration files.
+The v2.1.0 dashboard supports draft learning track management.
+Browser edits do not directly write to GitHub. Permanent changes
+require the authenticated CLI and manual pull request review.
+
+### Save learning track changes securely
+
+1. Open Manage Tracks, edit the draft, review the change summary and download the submission JSON.
+2. From the repository root on Ubuntu/Linux, check authentication and locate the downloaded file (adjust the path if needed).
+
+```bash
+gh auth status
+SUBMISSION_FILE="$HOME/Downloads/learning-configuration-submission.json"
+RECEIPT_FILE="$SUBMISSION_FILE.receipt.json"
+python3 scripts/configuration.py submit "$SUBMISSION_FILE"
+```
+
+3. After a successful preview, prepare the local commit and receipt.
+
+```bash
+python3 scripts/configuration.py prepare "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"
+```
+
+4. Inspect recovery status and preview the remote operation.
+
+```bash
+python3 scripts/configuration.py recover "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"
+python3 scripts/configuration.py resume "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"
+```
+
+5. Only after reviewing the preview, authorize the remote branch and draft pull request.
+
+```bash
+python3 scripts/configuration.py resume "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE" --apply
+```
+
+6. Review the draft PR, verify CI, mark it ready and manually merge it if approved. Synchronize main and refresh the dashboard.
+
+Keep the submission and receipt outside the repository. If a receipt already exists or submission is interrupted, use recover and resume with that same receipt rather than preparing again. If recovery reports stale configuration or a conflict, stop and review before proceeding. For a new proposal, choose a new receipt path. Direct `submit --apply` is disabled. The CLI uses authenticated GitHub access, verifies repository identity and configuration fingerprints, and never automatically merges a PR. Repository and receipt locks require Linux-compatible advisory file locking; independent clones do not share local locks.
 
 
 ## Local Preview
@@ -246,17 +282,13 @@ node --check web/js/charts.js
 
 ### Test Summary
 
-| Component | Tests |
+| Component | Verified checkpoint tests |
 |---|---:|
-| Daily scheduling | 1 |
-| Progress tracking | 5 |
-| Weekly and monthly reports | 6 |
-| Technical commit tracking | 7 |
-| Learning analytics | 11 |
-| README dashboard | 11 |
-| JavaScript data processing | 17 |
-| SVG charts and HTML safety | 3 |
-| **Total** | **61** |
+| Python | 699 |
+| JavaScript | 401 |
+| **Total** | **1,100** |
+
+Checkpoint `ab51889` passed local regression and GitHub Actions.
 
 ### Continuous Integration
 
@@ -291,14 +323,16 @@ Do not publish confidential work, credentials or restricted course content.
 
 ## Configuration
 
-Edit `config/learning.json` to manage learning tracks.
+Use Manage Tracks and the secure submission workflow above, or edit `config/learning.json` through a reviewed Git change.
 
 Supported statuses:
 
 - `active`
 - `blocked`
 - `backlog`
+- `paused`
 - `completed`
+- `archived`
 
 After completing Machine Learning, mark it completed and explicitly activate Deep Learning.
 

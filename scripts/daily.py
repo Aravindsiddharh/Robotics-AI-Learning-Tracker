@@ -3,9 +3,28 @@ import argparse
 import datetime as dt
 import json
 import subprocess
+import sys
 
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+if __package__:
+
+    from .tracks import (
+        get_scheduled_tracks,
+        validate_config,
+        load_config,
+        TrackValidationError
+    )
+
+else:
+
+    from tracks import (
+        get_scheduled_tracks,
+        validate_config,
+        load_config,
+        TrackValidationError
+    )
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,79 +36,61 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build(config, day):
 
-    if day < dt.date.fromisoformat(config["start_date"]):
+    validate_config(config)
+
+    if day < dt.date.fromisoformat(
+        config["start_date"]
+    ):
         return None
-
-    tracks = config["tracks"]
-
-    status = {
-        t["id"]: t["status"]
-        for t in tracks
-    }
 
     tasks = []
 
     # Sunday: Rest and optional revision
+
     if day.weekday() == 6:
 
         tasks.append((
             "Rest / optional revision and catch-up",
+            None,
             None
         ))
 
     else:
 
-        for t in tracks:
+        # Retrieve tracks through the centralized scheduler.
 
-            # Include active tracks only
-            if t["status"] != "active":
-                continue
+        scheduled_tracks = get_scheduled_tracks(
+            config,
+            day
+        )
 
-            # Check prerequisite completion
-            if (
-                t.get("prerequisite")
-                and status.get(t["prerequisite"]) != "completed"
-            ):
-                continue
+        for track in scheduled_tracks:
 
-            # Check starting date
-            if (
-                t.get("start")
-                and day < dt.date.fromisoformat(t["start"])
-            ):
-                continue
+            name = track["name"]
 
-            # Check ending date
-            if (
-                t.get("end")
-                and day > dt.date.fromisoformat(t["end"])
-            ):
-                continue
+            if track.get("time"):
 
-            # Check permitted weekdays
-            if day.weekday() not in t.get(
-                "weekdays", list(range(7))
-            ):
-                continue
+                name += f" ({track['time']})"
 
-            name = t["name"]
-
-            if t.get("time"):
-                name += f" ({t['time']})"
-
-            tasks.append((name, t["minutes"]))
+            tasks.append((
+                name,
+                track["minutes"],
+                track["id"]
+            ))
 
         # Saturday: Weekly review
+
         if day.weekday() == 5:
 
             tasks.append((
                 "Weekly review: progress, blockers and next targets",
+                None,
                 None
             ))
 
     total_minutes = sum(
         minutes or 0
-        for _, minutes in tasks
+        for _, minutes, _ in tasks
     )
 
     title = f"Daily Learning — {day.isoformat()}"
@@ -106,7 +107,13 @@ def build(config, day):
                 if minutes is not None
                 else ""
             )
-            for name, minutes in tasks
+            + (
+                f" <!-- track:{track_id} -->"
+                if track_id is not None
+                else ""
+            )
+
+            for name, minutes, track_id in tasks
         ],
 
         "",
@@ -174,25 +181,46 @@ def main():
     args = parser.parse_args()
 
     # Validate command-line arguments
+
     if args.publish and not args.repo:
+
         parser.error("--publish requires --repo")
 
     if args.publish and args.date and not args.test:
+
         parser.error(
             "Publishing a custom date requires --test"
         )
 
     if args.test and not (args.publish and args.date):
+
         parser.error(
             "--test requires --publish and --date"
         )
 
-    # Load configuration
-    config = json.loads(
-        (ROOT / "config/learning.json").read_text()
-    )
+    # Load and validate configuration
+
+    try:
+
+        config = load_config(
+            ROOT / "config" / "learning.json"
+        )
+
+    except (
+        TrackValidationError,
+        json.JSONDecodeError,
+        OSError
+    ) as exc:
+
+        print(
+            f"Learning configuration error: {exc}",
+            file=sys.stderr
+        )
+
+        raise SystemExit(1)
 
     # Determine current or test date
+
     day = (
         dt.date.fromisoformat(args.date)
         if args.date
@@ -211,12 +239,14 @@ def main():
     title, body = result
 
     # Preview mode
+
     if not args.publish:
 
         print(title, body, sep="\n\n")
         return
 
     # Isolate test issues from actual learning issues
+
     if args.test:
 
         title = f"[TEST] {title}"
@@ -227,6 +257,7 @@ def main():
         )
 
     # Retrieve existing issues
+
     issues = json.loads(
 
         gh(
@@ -239,6 +270,7 @@ def main():
     )
 
     # Prevent duplicate daily issues
+
     if any(
 
         issue["title"] == title
@@ -252,8 +284,8 @@ def main():
         print("Daily issue already exists.")
         return
 
-    # Create GitHub issue
-  # Select label based on execution mode
+    # Select label based on execution mode
+
     label = (
         "automation-test"
         if args.test
@@ -261,6 +293,7 @@ def main():
     )
 
     # Create GitHub issue
+
     print(
         gh(
             "issue",

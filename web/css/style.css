@@ -325,3 +325,490 @@ pre {
             repeat(4, minmax(0, 1fr));
     }
 }
+
+
+/* ==========================================================
+   Learning track management
+   ========================================================== */
+
+.management-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.management-toolbar h2 {
+    margin: 0;
+}
+
+.management-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.management-filter label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.management-track-list {
+    display: grid;
+    gap: 16px;
+}
+
+.management-track {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+}
+
+.management-track h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.management-track p {
+    margin: 5px 0;
+}
+
+.management-status {
+    align-self: flex-start;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    background: var(--secondary);
+    color: var(--text);
+    font-size: 12px;
+}
+
+.track-details {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.track-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.track-details strong {
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.completion-history {
+    margin-top: 16px !important;
+    color: var(--success);
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+
+    .management-track {
+        padding: 14px;
+    }
+
+    .management-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .management-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .track-details {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .management-track .track-header {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* ==========================================================
+   Learning track editor
+   ========================================================== */
+
+.editor-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.editor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.editor-field span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.editor-field input,
+.editor-field select,
+.editor-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+}
+
+.editor-field input:focus,
+.editor-field select:focus,
+.editor-field textarea:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+.editor-field input[readonly] {
+    background: var(--secondary);
+    color: var(--muted);
+}
+
+.editor-field textarea {
+    resize: vertical;
+}
+
+.editor-weekdays {
+    padding: 16px;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.editor-weekdays legend {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 0 8px;
+}
+
+.weekday-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.weekday-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.weekday-option input {
+    accent-color: var(--primary);
+}
+
+.editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.primary-button {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--background);
+    font-weight: 600;
+}
+
+.primary-button:hover {
+    background: var(--secondary);
+    color: var(--primary);
+}
+
+#track-editor-error:empty {
+    display: none;
+}
+
+@media (max-width: 600px) {
+
+    .editor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-actions button {
+        flex: 1;
+    }
+}
+
+
+/* ==========================================================
+   Configuration submission controls
+   ========================================================== */
+
+.configuration-submission {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.configuration-submission h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+.configuration-submission .editor-actions {
+    margin-top: 16px;
+}
+
+.configuration-submission button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.submission-message {
+    margin-top: 14px;
+    color: var(--success);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.submission-error {
+    margin-top: 14px;
+    color: var(--danger, #dc2626);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.submission-message:empty,
+.submission-error:empty {
+    display: none;
+}
+
+.submission-security-note {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.submission-instructions {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+}
+
+.submission-instructions h4 {
+    margin: 0 0 12px;
+}
+
+.submission-instructions ol {
+    padding-left: 22px;
+    line-height: 1.8;
+}
+
+.submission-command {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--secondary);
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+
+    .configuration-submission .editor-actions {
+        flex-direction: column;
+    }
+
+    .configuration-submission .editor-actions button {
+        width: 100%;
+    }
+}
+
+
+/* ==========================================================
+   Structured configuration change preview
+   ========================================================== */
+
+.configuration-change-preview {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.configuration-change-preview h3 {
+    margin: 0 0 16px;
+    font-size: 17px;
+}
+
+.configuration-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.configuration-summary-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+}
+
+.configuration-summary-grid strong {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.configuration-change-track {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    overflow-wrap: anywhere;
+}
+
+.configuration-change-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.configuration-change-field {
+    display: grid;
+    grid-template-columns:
+        minmax(120px, 1fr)
+        minmax(0, 2fr);
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.configuration-change-values {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.configuration-before {
+    color: var(--muted);
+    text-decoration: line-through;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.configuration-after {
+    color: var(--success);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+
+    .configuration-summary-grid {
+        gap: 8px;
+    }
+
+    .configuration-summary-grid > div {
+        padding: 10px;
+    }
+
+    .configuration-change-field {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+
+/* ==========================================================
+   Authenticated configuration submission instructions
+   ========================================================== */
+
+.submission-step {
+    margin-top: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.submission-step h5,
+.submission-safety h5 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.submission-step p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.submission-warning {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--warning, #f59e0b);
+    border-radius: 6px;
+    background: var(--secondary);
+    color: var(--warning, #f59e0b);
+}
+
+.submission-safety {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+}
+
+.submission-safety ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+
+/* ==========================================================
+   Configuration operation protection
+   ========================================================== */
+
+.editor-actions button:disabled,
+.management-track button:disabled,
+.management-toolbar button:disabled,
+#refresh:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

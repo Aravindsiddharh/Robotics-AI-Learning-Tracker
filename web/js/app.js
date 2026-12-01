@@ -1,8 +1,8 @@
-
 import {
     loadData,
     filterData,
-    percentage
+    percentage,
+    trackStatus
 } from "./data.js";
 
 import {
@@ -10,6 +10,30 @@ import {
     escapeHTML as e
 } from "./charts.js";
 
+import {
+    renderTrackManager,
+    createTrackDraft,
+    renderTrackForm,
+    parseTrackForm
+} from "./track-editor.js";
+
+import {
+    renderConfigurationSubmissionControls,
+    renderConfigurationChangePreview
+} from "./configuration-panel.js";
+
+import {
+    inspectDraftChanges
+} from "./configuration-diff.js";
+
+import {
+    createDraftSubmission,
+    downloadSubmissionPackage,
+    copySubmissionPackage,
+    verifySubmissionAgainstBase,
+    canonicalStringify,
+    SUBMISSION_FILENAME
+} from "./configuration.js";
 
 const content = document.querySelector("#content");
 const notice = document.querySelector("#notice");
@@ -20,9 +44,30 @@ const pageTitle = document.querySelector("#page-title");
 let data = null;
 let currentPage = "overview";
 
+let managementFilter = "all";
+
+let managementDraft = null;
+
+let editorMode = null;
+
+let editingTrackId = null;
+
+let showConfigurationPreview = false;
+
+let submissionBusy = false;
+
+let refreshBusy = false;
+
+let submissionMessage = "";
+
+let submissionError = "";
+
+let showSubmissionInstructions = false;
+
 const titles = {
     overview: "Overview",
     learning: "Learning Tracks",
+    manage: "Manage Tracks",
     development: "Technical Development",
     calendar: "Daily Activity",
     backlog: "Learning Backlog",
@@ -192,41 +237,13 @@ function overview(view) {
 }
 
 
-function trackStatus(track, today) {
-
-    if (track.status !== "active") {
-        return track.status;
-    }
-
-    if (track.prerequisite) {
-
-        const required = data.learning.tracks.find(
-            t => t.id === track.prerequisite
-        );
-
-        if (required?.status !== "completed") {
-            return "blocked";
-        }
-    }
-
-    const start = track.start ||
-        data.learning.start_date;
-
-    if (today < start) {
-        return "scheduled";
-    }
-
-    if (track.end && today > track.end) {
-        return "schedule ended";
-    }
-
-    return "active";
-}
 
 
 function learning(view) {
 
-    const tracks = data.learning.tracks.map(track => {
+    const config = getEffectiveLearningConfig();
+
+    const tracks = config.tracks.map(track => {
 
         const values = view.tracks[track.id] || {
             completed: 0,
@@ -234,53 +251,80 @@ function learning(view) {
         };
 
         const progress = percentage(
-            values.completed, values.total
+            values.completed,
+            values.total
         );
 
         const status = trackStatus(
-            track, view.today
+            track,
+            view.today,
+            config
         );
 
         return `
+
             <article class="track">
 
                 <div class="track-header">
-                    <strong>${e(track.name)}</strong>
+
+                    <strong>
+                        ${e(track.name)}
+                    </strong>
+
                     <span class="status">${e(status)}</span>
+
                 </div>
 
-                <div class="progress"
-                     role="progressbar"
-                     aria-label="${e(track.name)}"
-                     aria-valuenow="${progress || 0}"
-                     aria-valuemin="0"
-                     aria-valuemax="100">
+                <div
+                    class="progress"
+                    role="progressbar"
+                    aria-label="${e(track.name)}"
+                    aria-valuenow="${progress || 0}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                >
 
-                    <div class="progress-fill"
-                         style="width:${Math.min(
-                             100,
-                             Math.max(0, progress || 0)
-                         )}%">
+                    <div
+                        class="progress-fill"
+                        style="width:${Math.min(
+                            100,
+                            Math.max(0, progress || 0)
+                        )}%"
+                    >
                     </div>
 
                 </div>
 
                 <p class="muted">
+
                     ${e(track.minutes)} min/session ·
+
                     ${values.completed}/${values.total} tasks ·
+
                     ${percent(progress)}
+
                 </p>
 
                 ${track.time
+
                     ? `<p class="muted">${e(track.time)}</p>`
-                    : ""}
+
+                    : ""
+                }
 
             </article>
+
         `;
     }).join("");
 
-    return panel("Learning track performance", tracks);
+    return panel(
+
+        "Learning track performance",
+
+        tracks
+    );
 }
+
 
 
 function development(view) {
@@ -388,7 +432,11 @@ function calendar(view) {
 }
 
 
+
+
 function backlog(view) {
+
+    const config = getEffectiveLearningConfig();
 
     const rows = view.backlog.map(task => [
 
@@ -399,32 +447,66 @@ function backlog(view) {
         e(task.description),
 
         `<a href="https://github.com/Aravindsiddharh/Robotics-AI-Learning-Tracker/issues/${encodeURIComponent(task.issue)}"
-            target="_blank" rel="noopener noreferrer">
+            target="_blank"
+            rel="noopener noreferrer">
+
             #${e(task.issue)}
+
         </a>`
     ]);
 
-    const upcoming = data.learning.tracks
+    const upcoming = config.tracks
+
         .filter(track =>
 
             ["blocked", "backlog"].includes(
-                trackStatus(track, view.today)
+
+                trackStatus(
+                    track,
+                    view.today,
+                    config
+                )
             )
         )
+
         .map(track => [
+
             e(track.name),
-            e(trackStatus(track, view.today)),
+
+            e(trackStatus(
+                track,
+                view.today,
+                config
+            )),
+
             e(track.prerequisite || "None")
         ]);
 
     return panel(
+
         `Pending tasks (${rows.length})`,
-        table(["Date", "Track", "Task", "Issue"], rows)
+
+        table(
+
+            ["Date", "Track", "Task", "Issue"],
+
+            rows
+        )
+
     ) + panel(
+
         "Upcoming learning tracks",
-        table(["Track", "Status", "Prerequisite"], upcoming)
+
+        table(
+
+            ["Track", "Status", "Prerequisite"],
+
+            upcoming
+        )
     );
 }
+
+
 
 
 function reports() {
@@ -468,41 +550,794 @@ function reports() {
 }
 
 
+
 function settings() {
 
-    return panel("Learning configuration", `
+    const hasChanges =
+        managementDraft?.hasChanges() || false;
 
-        <p class="muted">
-            Read-only configuration in v2.0.0.
-        </p>
+    const originalPanel = panel(
 
-        <pre>${e(JSON.stringify(
-            data.learning, null, 2
-        ))}</pre>
+        "Original learning configuration",
 
-    `) + panel("Repository configuration", `
+        `
 
-        <pre>${e(JSON.stringify(
-            data.repositories, null, 2
-        ))}</pre>
+            <p class="muted">
 
-    `);
+                Configuration loaded from the repository.
+                Draft changes do not modify this configuration.
+
+            </p>
+
+            <pre>${e(JSON.stringify(
+                data.learning,
+                null,
+                2
+            ))}</pre>
+
+        `
+    );
+
+    const draftPanel = hasChanges
+
+        ? panel(
+
+            "Draft learning configuration",
+
+            `
+
+                <p class="draft-indicator draft-pending">
+
+                    Unsaved configuration changes
+
+                </p>
+
+                <p class="muted">
+
+                    Temporary configuration currently
+                    used for dashboard previews.
+
+                </p>
+
+                <pre>${e(JSON.stringify(
+                    getEffectiveLearningConfig(),
+                    null,
+                    2
+                ))}</pre>
+
+            `
+        )
+
+        : "";
+
+    const repositoryPanel = panel(
+
+        "Repository configuration",
+
+        `
+
+            <pre>${e(JSON.stringify(
+                data.repositories,
+                null,
+                2
+            ))}</pre>
+
+        `
+    );
+
+    return originalPanel +
+
+        draftPanel +
+
+        repositoryPanel;
+}
+
+
+// ==========================================================
+// Effective dashboard configuration
+// ==========================================================
+
+function getEffectiveLearningConfig() {
+
+    if (managementDraft) {
+
+        return managementDraft.getConfig();
+    }
+
+    return data.learning;
+}
+
+
+function getEffectiveDashboardData() {
+
+    return {
+
+        ...data,
+
+        learning: getEffectiveLearningConfig()
+    };
+}
+
+function renderDraftChangePreview() {
+
+    try {
+
+        const inspection = inspectDraftChanges(
+            managementDraft
+        );
+
+        return renderConfigurationChangePreview(
+            inspection
+        );
+
+    } catch (error) {
+
+        return `
+            <p class="error" role="alert">
+                Unable to inspect configuration:
+                ${e(error.message)}
+            </p>
+        `;
+    }
+}
+
+function manage(view) {
+
+    if (!managementDraft) {
+
+        managementDraft = createTrackDraft(
+            data.learning
+        );
+    }
+
+    const config = managementDraft.getConfig();
+
+    const hasChanges = managementDraft.hasChanges();
+
+    if (editorMode !== null) {
+
+        return renderTrackForm(
+            config,
+            editorMode === "edit"
+                ? editingTrackId
+                : null
+        );
+    }
+
+    const draftPanel = `
+
+        <section class="panel">
+
+            <h2>Configuration workspace</h2>
+
+            <p class="draft-indicator
+                ${hasChanges ? "draft-pending" : ""}">
+
+                ${hasChanges
+                    ? "Unsaved configuration changes"
+                    : "No pending configuration changes"}
+
+            </p>
+
+            <p class="muted">
+
+                Changes are stored temporarily in memory.
+                Your repository configuration remains unchanged.
+
+            </p>
+
+            <div class="editor-actions">
+
+                <button
+                    type="button"
+                    id="preview-configuration"
+                >
+
+                    ${showConfigurationPreview
+                        ? "Hide configuration"
+                        : "Preview configuration"}
+
+                </button>
+
+                <button
+                    type="button"
+                    id="reset-configuration"
+                    ${hasChanges ? "" : "disabled"}
+                >
+                    Reset changes
+                </button>
+
+            </div>
+
+            ${showConfigurationPreview
+
+                ? `
+                    <pre class="configuration-preview">${e(
+                        JSON.stringify(config, null, 2)
+                    )}</pre>
+                `
+
+                : ""
+            }
+
+            ${hasChanges
+                ? renderDraftChangePreview()
+                : ""
+            }
+
+            ${renderConfigurationSubmissionControls({
+                    hasChanges,
+                    busy: submissionBusy,
+                    message: submissionMessage,
+                    error: submissionError,
+                    showInstructions: showSubmissionInstructions
+                })}
+
+        </section>
+    `;
+
+    return draftPanel +
+
+        renderTrackManager(
+            config,
+            view.today,
+            managementFilter
+        );
+}
+
+function clearSubmissionFeedback() {
+
+    submissionMessage = "";
+
+    submissionError = "";
+}
+
+
+
+
+async function exportConfigurationSubmission(operation) {
+
+    if (!["download", "copy"].includes(operation)) {
+
+        return;
+    }
+
+    if (
+        submissionBusy ||
+        refreshBusy ||
+        !managementDraft ||
+        !managementDraft.hasChanges() ||
+        editorMode !== null
+    ) {
+
+        return;
+    }
+
+    const activeDraft = managementDraft;
+
+    let originalSnapshot = null;
+    let proposedSnapshot = null;
+    let proposedCanonical = null;
+
+    submissionBusy = true;
+
+    clearSubmissionFeedback();
+
+    try {
+
+        originalSnapshot = activeDraft.getOriginal();
+
+        proposedSnapshot = activeDraft.getConfig();
+
+        proposedCanonical = canonicalStringify(
+            proposedSnapshot
+        );
+
+        render();
+
+        const submission = await createDraftSubmission({
+            getOriginal: () => originalSnapshot,
+            getConfig: () => proposedSnapshot
+        });
+
+        await verifySubmissionAgainstBase(
+            submission,
+            originalSnapshot
+        );
+
+        if (
+            managementDraft !== activeDraft ||
+            canonicalStringify(
+                activeDraft.getConfig()
+            ) !== proposedCanonical
+        ) {
+
+            throw new Error(
+                "Configuration changed during export. " +
+                "Review your changes and try again."
+            );
+        }
+
+        if (operation === "download") {
+
+            await downloadSubmissionPackage(
+                submission
+            );
+
+        } else {
+
+            await copySubmissionPackage(
+                submission
+            );
+        }
+
+        if (
+            managementDraft !== activeDraft ||
+            canonicalStringify(
+                activeDraft.getConfig()
+            ) !== proposedCanonical
+        ) {
+
+            return;
+        }
+
+        submissionMessage =
+            operation === "download"
+
+                ? `Submission download initiated: ${SUBMISSION_FILENAME}. ` +
+                  "Your configuration is still unsaved."
+
+                : "Submission JSON copied to clipboard. " +
+                  "Your configuration is still unsaved.";
+
+    } catch (error) {
+
+        if (managementDraft === activeDraft) {
+
+            submissionError =
+                error instanceof Error
+
+                    ? error.message
+
+                    : "Unable to export configuration submission.";
+        }
+
+    } finally {
+
+        submissionBusy = false;
+
+        render();
+    }
+}
+
+
+function closeTrackEditor() {
+
+    editorMode = null;
+
+    editingTrackId = null;
+}
+
+
+function bindTrackManagerEvents() {
+
+    const statusFilter = document.querySelector(
+        "#track-status-filter"
+    );
+
+    if (statusFilter) {
+
+        statusFilter.addEventListener(
+            "change",
+            event => {
+
+                managementFilter = event.target.value;
+
+                render();
+            }
+        );
+    }
+
+
+    // Open the Add Track form.
+
+    const addButton = document.querySelector(
+        "#add-learning-track"
+    );
+
+    if (addButton) {
+
+        addButton.addEventListener("click", () => {
+
+            if (submissionBusy) {
+
+                return;
+            }
+
+            editorMode = "add";
+
+            editingTrackId = null;
+
+            render();
+
+            window.scrollTo(0, 0);
+        });
+    }
+
+
+    // Open the Edit Track form.
+
+    document.querySelectorAll("[data-edit-track]")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                if (submissionBusy) {
+
+                    return;
+                }
+
+                editorMode = "edit";
+
+                editingTrackId = button.dataset.editTrack;
+
+                render();
+
+                window.scrollTo(0, 0);
+            });
+        });
+
+
+    // Toggle JSON configuration preview.
+
+    const previewButton = document.querySelector(
+        "#preview-configuration"
+    );
+
+    if (previewButton) {
+
+        previewButton.addEventListener("click", () => {
+
+            showConfigurationPreview =
+                !showConfigurationPreview;
+
+            render();
+        });
+    }
+
+    // Download verified configuration submission.
+
+    const downloadSubmissionButton = document.querySelector(
+        "#download-configuration-submission"
+    );
+
+    if (downloadSubmissionButton) {
+
+        downloadSubmissionButton.addEventListener(
+            "click",
+            () => exportConfigurationSubmission("download")
+        );
+    }
+
+
+    // Copy verified configuration submission.
+
+    const copySubmissionButton = document.querySelector(
+        "#copy-configuration-submission"
+    );
+
+    if (copySubmissionButton) {
+
+        copySubmissionButton.addEventListener(
+            "click",
+            () => exportConfigurationSubmission("copy")
+        );
+    }
+
+    // Toggle configuration submission instructions.
+
+    const instructionsButton = document.querySelector(
+        "#show-submission-instructions"
+    );
+
+    if (instructionsButton) {
+
+        instructionsButton.addEventListener(
+            "click",
+            () => {
+
+                showSubmissionInstructions =
+                    !showSubmissionInstructions;
+
+                render();
+            }
+        );
+    }
+
+    // Reset the draft configuration.
+
+    const resetButton = document.querySelector(
+        "#reset-configuration"
+    );
+
+    if (resetButton) {
+
+        resetButton.addEventListener("click", () => {
+
+            if (
+                submissionBusy ||
+                !managementDraft ||
+                !managementDraft.hasChanges()
+            ) {
+
+                return;
+            }
+
+            const confirmed = window.confirm(
+                "Discard all pending configuration changes?"
+            );
+
+            if (!confirmed) {
+
+                return;
+            }
+
+            managementDraft.reset();
+
+            clearSubmissionFeedback();
+
+            showSubmissionInstructions = false;
+
+            closeTrackEditor();
+
+            managementFilter = "all";
+
+            showConfigurationPreview = false;
+
+            render();
+        });
+    }
+}
+
+
+function bindTrackEditorEvents() {
+
+    const form = document.querySelector(
+        "#track-editor-form"
+    );
+
+    if (!form) {
+
+        return;
+    }
+
+    const errorElement = document.querySelector(
+        "#track-editor-error"
+    );
+
+
+    // Enable custom weekdays only when needed.
+
+    const defaultWeekdays = form.querySelector(
+        '[name="default_weekdays"]'
+    );
+
+    const weekdayInputs = form.querySelectorAll(
+        '[name="weekdays"]'
+    );
+
+    function syncWeekdayInputs() {
+
+        weekdayInputs.forEach(input => {
+
+            input.disabled = defaultWeekdays.checked;
+        });
+    }
+
+    if (defaultWeekdays) {
+
+        defaultWeekdays.addEventListener(
+            "change",
+            syncWeekdayInputs
+        );
+
+        syncWeekdayInputs();
+    }
+
+
+    // Cancel editing without modifying the draft.
+
+    const cancelButton = document.querySelector(
+        "#cancel-track-editor"
+    );
+
+    if (cancelButton) {
+
+        cancelButton.addEventListener("click", () => {
+
+            closeTrackEditor();
+
+            clearSubmissionFeedback();
+
+            managementFilter = "all";
+
+            render();
+        });
+    }
+
+
+    // Validate and apply form data.
+
+    form.addEventListener("submit", event => {
+
+        event.preventDefault();
+        if (submissionBusy) {
+
+            return;
+        }
+
+        if (errorElement) {
+
+            errorElement.textContent = "";
+        }
+
+        try {
+
+            const formData = new FormData(form);
+
+            const editing = editorMode === "edit";
+
+            const values = parseTrackForm(
+                formData,
+                editing
+            );
+
+            // Preserve unchanged existing classification keywords.
+
+            if (editing) {
+
+                const existingTrack = managementDraft
+                    .getConfig()
+                    .tracks
+                    .find(track => track.id === editingTrackId);
+
+                const originalKeywords =
+                    existingTrack.keywords?.join(", ") || "";
+
+                if (formData.get("keywords") === originalKeywords) {
+
+                    delete values.keywords;
+                }
+            }
+
+            // Apply validated changes to the draft.
+
+            if (editing) {
+
+                managementDraft.update(
+                    editingTrackId,
+                    values
+                );
+
+            } else {
+
+                managementDraft.add(values);
+            }
+
+        } catch (error) {
+
+            if (errorElement) {
+
+                errorElement.textContent = error.message;
+            }
+
+            return;
+        }
+
+        closeTrackEditor();
+
+        managementFilter = "all";
+
+        render();
+    });
+
+}
+
+
+
+function syncSubmissionControls() {
+
+    const operationBusy =
+        submissionBusy || refreshBusy;
+
+    const refreshButton = document.querySelector(
+        "#refresh"
+    );
+
+    if (refreshButton) {
+
+        refreshButton.disabled = operationBusy;
+    }
+
+    if (currentPage !== "manage") {
+
+        return;
+    }
+
+    const addButton = document.querySelector(
+        "#add-learning-track"
+    );
+
+    if (addButton) {
+
+        addButton.disabled = operationBusy;
+    }
+
+    document.querySelectorAll("[data-edit-track]")
+        .forEach(button => {
+
+            button.disabled = operationBusy;
+        });
+
+    const resetButton = document.querySelector(
+        "#reset-configuration"
+    );
+
+    if (resetButton) {
+
+        resetButton.disabled =
+            operationBusy ||
+            !managementDraft?.hasChanges();
+    }
+
+    for (const selector of [
+        "#download-configuration-submission",
+        "#copy-configuration-submission"
+    ]) {
+
+        const button = document.querySelector(selector);
+
+        if (button) {
+
+            button.disabled =
+                operationBusy ||
+                !managementDraft?.hasChanges() ||
+                editorMode !== null;
+        }
+    }
+
+    document.querySelectorAll(
+        '#track-editor-form button[type="submit"]'
+    ).forEach(button => {
+
+        button.disabled = operationBusy;
+    });
 }
 
 
 function render() {
 
     if (!data) {
+
         return;
     }
 
+    // Use the effective configuration for dashboard analytics.
+
+    const effectiveData = getEffectiveDashboardData();
+
     const view = filterData(
-        data, period.value
+
+        effectiveData,
+
+        period.value
     );
 
     const pages = {
+
         overview,
         learning,
+        manage,
         development,
         calendar,
         backlog,
@@ -512,33 +1347,118 @@ function render() {
 
     pageTitle.textContent = titles[currentPage];
 
-    const start = data.learning.start_date;
+    const start = effectiveData.learning.start_date;
 
-    notice.textContent = view.today < start
+    const hasDraftChanges =
+        managementDraft?.hasChanges() || false;
 
-        ? `Learning begins on ${start}.`
 
-        : `Selected period: ${view.range.start} to ${view.range.end}`;
+    // Display the appropriate page notice.
 
-    if (["reports", "settings"].includes(currentPage)) {
-        period.disabled = true;
+    if (currentPage === "manage") {
+
+        notice.textContent =
+            "Manage your learning configuration.";
+
     } else {
-        period.disabled = false;
+
+        const originalNotice = view.today < start
+
+            ? `Learning begins on ${start}.`
+
+            : `Selected period: ${view.range.start} to ${view.range.end}`;
+
+        notice.textContent = hasDraftChanges
+
+            ? `Draft preview active — ${originalNotice}`
+
+            : originalNotice;
     }
 
+
+    // Disable period filtering on configuration pages.
+
+    period.disabled = [
+
+        "reports",
+        "settings",
+        "manage"
+
+    ].includes(currentPage);
+
+
+    // Render the selected dashboard page.
+
     content.innerHTML = pages[currentPage](view);
+
+    syncSubmissionControls();
+    // Bind the appropriate management events.
+
+    if (currentPage === "manage") {
+
+        if (editorMode !== null) {
+
+            bindTrackEditorEvents();
+
+        } else {
+
+            bindTrackManagerEvents();
+        }
+    }
 }
+
+
 
 
 async function refresh() {
 
-    const button = document.querySelector("#refresh");
+    if (submissionBusy || refreshBusy) {
+
+        return;
+    }
+
+    if (
+        managementDraft?.hasChanges() ||
+        editorMode !== null
+    ) {
+
+        const confirmed = window.confirm(
+
+            "Refreshing will discard pending " +
+            "configuration changes and open forms. Continue?"
+        );
+
+        if (!confirmed) {
+
+            return;
+        }
+    }
+
+    const button = document.querySelector(
+        "#refresh"
+    );
+
+    refreshBusy = true;
 
     button.disabled = true;
+
+    syncSubmissionControls();
 
     try {
 
         data = await loadData();
+
+        managementDraft = null;
+
+        managementFilter = "all";
+
+        showConfigurationPreview = false;
+
+        showSubmissionInstructions = false;
+
+        clearSubmissionFeedback();
+
+        closeTrackEditor();
 
         document.querySelector("#last-updated")
             .textContent =
@@ -548,27 +1468,59 @@ async function refresh() {
 
     } catch (error) {
 
-        notice.textContent = "Unable to load dashboard data.";
+        notice.textContent =
+            "Unable to load dashboard data.";
 
         content.innerHTML = `
-            <p class="error">${e(error.message)}</p>
 
-            <p>Run the HTTP server from the repository root
-               and open /web/ in your browser.</p>
+            <p class="error">
+                ${e(error.message)}
+            </p>
+
+            <p>
+                Run the HTTP server from the repository root
+                and open /web/ in your browser.
+            </p>
         `;
 
     } finally {
 
-        button.disabled = false;
+        refreshBusy = false;
+        syncSubmissionControls();
     }
 }
+
+
 
 
 document.querySelectorAll("[data-page]").forEach(button => {
 
     button.addEventListener("click", () => {
 
-        currentPage = button.dataset.page;
+        const nextPage = button.dataset.page;
+
+        if (nextPage === currentPage) {
+
+            return;
+        }
+
+        if (editorMode !== null) {
+
+            const confirmed = window.confirm(
+
+                "Discard the open track editor form?"
+            );
+
+            if (!confirmed) {
+
+                return;
+            }
+
+            closeTrackEditor();
+        }
+
+        currentPage = nextPage;
+
         window.scrollTo(0, 0);
 
         document.querySelectorAll("[data-page]")
@@ -583,6 +1535,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
         render();
     });
 });
+
 
 
 period.addEventListener("change", render);
@@ -622,5 +1575,17 @@ themeButton.addEventListener("click", () => {
     );
 });
 
+window.addEventListener?.("beforeunload", event => {
+
+    if (
+        managementDraft?.hasChanges() ||
+        editorMode !== null
+    ) {
+
+        event.preventDefault();
+
+        event.returnValue = true;
+    }
+});
 
 refresh();

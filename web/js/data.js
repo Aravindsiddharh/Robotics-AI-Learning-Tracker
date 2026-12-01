@@ -31,6 +31,10 @@ export async function loadData() {
 }
 
 
+// ==========================================================
+// Date and timezone management
+// ==========================================================
+
 export function todayInTimezone(timezone) {
 
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -81,18 +85,22 @@ export function getDateRange(period, today, startDate) {
 }
 
 
-export function classifyTask(description) {
+// ==========================================================
+// Legacy learning task classification
+// ==========================================================
+
+export function classifyLegacyTask(description) {
 
     const text = description.toLowerCase();
 
     const rules = [
         ["math", ["mathematics", "math for ml"]],
-        ["isaac", ["isaac"]],
+        ["isaac", ["isaac sim", "isaac"]],
         ["fleet", ["fleet", "multi-robot",
                    "multi robot", "jazzy", "humble"]],
         ["dl", ["deep learning"]],
         ["ml", ["machine learning", "regression"]],
-        ["robotics", ["robotics"]],
+        ["robotics", ["robotics coursera", "robotics"]],
         ["sdc", ["self-driving", "self driving"]],
         ["cv", ["opencv"]],
         ["vision", ["computer vision", "vision"]],
@@ -112,6 +120,232 @@ export function classifyTask(description) {
 }
 
 
+// ==========================================================
+// Deterministic classification match comparison
+// ==========================================================
+
+function compareMatches(a, b) {
+
+    // Prefer longer names or keywords.
+
+    if (a.length !== b.length) {
+        return b.length - a.length;
+    }
+
+    // Match Python's alphabetical track ID ordering.
+
+    if (a.id < b.id) {
+        return -1;
+    }
+
+    if (a.id > b.id) {
+        return 1;
+    }
+
+    return 0;
+}
+
+
+// ==========================================================
+// Configuration-driven learning task classification
+// ==========================================================
+
+export function classifyTask(
+    description,
+    config = null,
+    trackId = null
+) {
+
+    // Permanent identifiers have the highest priority.
+
+    if (
+        typeof trackId === "string" &&
+        trackId.trim()
+    ) {
+
+        return trackId.trim();
+    }
+
+    const text = description.trim().toLowerCase();
+
+    // Handle system-generated activities.
+
+    if (
+        text.startsWith("rest / optional revision")
+    ) {
+
+        return "rest";
+    }
+
+    if (text.startsWith("weekly review")) {
+
+        return "review";
+    }
+
+    // Configuration-driven classification.
+
+    if (config !== null) {
+
+        const tracks = config.tracks || [];
+
+        const nameMatches = [];
+
+        for (const track of tracks) {
+
+            const name = track.name
+                .trim()
+                .toLowerCase();
+
+            if (name && (
+
+                text === name ||
+
+                text.startsWith(name + " — ") ||
+
+                text.startsWith(name + " (")
+
+            )) {
+
+                nameMatches.push({
+                    length: Array.from(name).length,
+                    id: track.id
+                });
+            }
+        }
+
+        // Prefer the longest configured name.
+
+        if (nameMatches.length > 0) {
+
+            nameMatches.sort(compareMatches);
+
+            return nameMatches[0].id;
+        }
+
+        // Match configurable keywords.
+
+        const keywordMatches = [];
+
+        for (const track of tracks) {
+
+            for (const keyword of track.keywords || []) {
+
+                const normalized = keyword
+                    .trim()
+                    .toLowerCase();
+
+                if (
+                    normalized &&
+                    text.includes(normalized)
+                ) {
+
+                    keywordMatches.push({
+                        length: Array.from(normalized).length,
+                        id: track.id
+                    });
+                }
+            }
+        }
+
+        // Prefer the longest configured keyword.
+
+        if (keywordMatches.length > 0) {
+
+            keywordMatches.sort(compareMatches);
+
+            return keywordMatches[0].id;
+        }
+    }
+
+    // Backward compatibility with older records.
+
+    return classifyLegacyTask(description);
+}
+
+
+// ==========================================================
+// Determine prerequisite completion
+// ==========================================================
+
+export function isTrackCompleted(track) {
+
+    if (!track) {
+
+        return false;
+    }
+
+    return (
+
+        track.status === "completed" ||
+
+        (
+            track.status === "archived" &&
+            track.completed_before_archive === true
+        )
+    );
+}
+
+
+// ==========================================================
+// Determine effective learning track status
+// ==========================================================
+
+export function trackStatus(track, today, config) {
+
+    const status = track.status ?? "backlog";
+
+    // Explicit lifecycle statuses take precedence.
+
+    if (status !== "active") {
+
+        return status;
+    }
+
+    // Check prerequisite completion.
+
+    if (track.prerequisite) {
+
+        const required = (config.tracks || []).find(
+            item => item.id === track.prerequisite
+        );
+
+        if (!isTrackCompleted(required)) {
+
+            return "blocked";
+        }
+    }
+
+    // Respect the global learning start date.
+
+    if (
+        config.start_date &&
+        today < config.start_date
+    ) {
+
+        return "scheduled";
+    }
+
+    // Respect the individual track start date.
+
+    if (track.start && today < track.start) {
+
+        return "scheduled";
+    }
+
+    // Respect the individual track end date.
+
+    if (track.end && today > track.end) {
+
+        return "schedule ended";
+    }
+
+    return "active";
+}
+
+// ==========================================================
+// Safe percentage calculation
+// ==========================================================
+
 export function percentage(value, total) {
 
     return total > 0
@@ -119,6 +353,10 @@ export function percentage(value, total) {
         : null;
 }
 
+
+// ==========================================================
+// Filter and aggregate dashboard data
+// ==========================================================
 
 export function filterData(
     data,
@@ -190,9 +428,15 @@ export function filterData(
         );
     }
 
-    const tracks = {};
+    // Dynamic identifiers must not collide with
+    // inherited JavaScript object properties.
+
+    const tracks = Object.create(null);
+
     const backlog = [];
+
     const byRepository = {};
+
     const daily = {};
 
     for (const record of records) {
@@ -209,17 +453,23 @@ export function filterData(
         day.planned += record.planned_minutes;
 
         if (record.actual_minutes != null) {
+
             day.actual =
                 (day.actual || 0) + record.actual_minutes;
         }
 
         day.completed += record.completed_tasks;
+
         day.pending += record.pending_tasks;
 
         for (const task of record.tasks || []) {
 
+            // Use permanent track IDs and configuration.
+
             const track = classifyTask(
-                task.description
+                task.description,
+                data.learning,
+                task.track_id
             );
 
             const values = tracks[track] ||= {
@@ -230,7 +480,9 @@ export function filterData(
             values.total++;
 
             if (task.completed) {
+
                 values.completed++;
+
             } else if (track !== "rest") {
 
                 backlog.push({
@@ -285,6 +537,7 @@ export function filterData(
             ),
 
             plannedHours: planned / 60,
+
             actualHours: actual / 60,
 
             adherence: percentage(
@@ -296,7 +549,9 @@ export function filterData(
             ),
 
             activeDays: active,
+
             streak,
+
             longestStreak,
 
             totalCommits: commits.length,
