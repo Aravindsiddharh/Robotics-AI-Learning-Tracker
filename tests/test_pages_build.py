@@ -21,6 +21,12 @@ class PagesBuildTests(unittest.TestCase):
             p = self.root / name
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(name)
+        for required in module.REQUIRED_DATA:
+            path = self.root / required
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if not path.exists():
+                path.write_text('{}')
+
         subprocess.run(['git', '-C', str(self.root), 'add', '.'], check=True)
 
     def test_layout(self):
@@ -51,3 +57,44 @@ class PagesBuildTests(unittest.TestCase):
         p.symlink_to(self.root / '.env')
         with self.assertRaises(ValueError):
             module.build(self.root, self.out)
+
+
+    def test_all_required_dashboard_data(self):
+        module.build(self.root, self.out)
+
+        required = (
+            'data/analytics.json',
+            'data/progress.json',
+            'data/commits.json',
+            'config/learning.json',
+            'config/repositories.json',
+        )
+
+        for name in required:
+            with self.subTest(path=name):
+                self.assertTrue(
+                    (self.out / name).is_file()
+                )
+
+    def test_missing_required_dashboard_data(self):
+        for required in module.REQUIRED_DATA:
+            with self.subTest(path=str(required)):
+                path = self.root / required
+                subprocess.run(
+                    ['git', '-C', str(self.root),
+                     'rm', '--cached', str(required)],
+                    check=True,
+                    stdout=subprocess.DEVNULL
+                )
+
+                with self.assertRaisesRegex(
+                    ValueError,
+                    'Missing required dashboard data'
+                ):
+                    module.build(self.root, self.out)
+
+                subprocess.run(
+                    ['git', '-C', str(self.root),
+                     'add', str(path)],
+                    check=True
+                )
