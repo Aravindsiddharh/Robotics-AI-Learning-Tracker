@@ -21,12 +21,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - name: Test and stage dashboard
         run: |
           python3 -m unittest discover -s tests -p test_pages_build.py -v
           python3 scripts/build_pages.py --output "$RUNNER_TEMP/learning-site"
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/learning-site
   deploy:

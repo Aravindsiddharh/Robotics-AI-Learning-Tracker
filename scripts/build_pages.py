@@ -5,7 +5,16 @@ import shutil
 import subprocess
 from pathlib import Path
 
-DATA_NAMES = {'analytics.json', 'commits.json', 'progress.json', 'tracks.json', 'learning_tracks.json', 'learning-tracks.json', 'config.json', 'learning.json'}
+DATA_NAMES = {'repositories.json', 'analytics.json', 'commits.json', 'progress.json', 'tracks.json', 'learning_tracks.json', 'learning-tracks.json', 'config.json', 'learning.json'}
+
+REQUIRED_DATA = {
+    Path('data/analytics.json'),
+    Path('data/progress.json'),
+    Path('data/commits.json'),
+    Path('config/learning.json'),
+    Path('config/repositories.json'),
+}
+
 STATIC_DIRS = {'assets', 'css', 'js'}
 REDIRECT = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=web/"><title>Learning Tracker</title></head><body><a href="web/">Open learning dashboard</a></body></html>\n'''
 
@@ -29,6 +38,13 @@ def build(root: Path, output: Path):
             selected.append(p)
     if Path('web/index.html') not in selected:
         raise ValueError('Dashboard entry must be tracked by Git')
+    missing = REQUIRED_DATA.difference(selected)
+    if missing:
+        raise ValueError(
+            'Missing required dashboard data: '
+            + ', '.join(sorted(map(str, missing)))
+        )
+
     output.mkdir(parents=True)
     for p in selected:
         dest = output / p
