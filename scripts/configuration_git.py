@@ -28,6 +28,7 @@ import uuid
 from datetime import datetime, timezone
 
 
+
 if __package__:
 
     from .configuration import (
@@ -41,8 +42,7 @@ if __package__:
         inspect_submission,
         load_configuration,
         serialize_configuration,
-        verify_submission_against_base,
-
+        verify_submission_against_base
     )
 
     from .tracks import validate_config
@@ -51,15 +51,20 @@ else:
 
     from configuration import (
         ConfigurationError,
+        ConfigurationConflictError,
         CONFIGURATION_TARGET,
         canonical_stringify,
         reject_duplicate_keys,
         reject_invalid_constant,
         configuration_fingerprint,
-        inspect_submission
+        inspect_submission,
+        load_configuration,
+        serialize_configuration,
+        verify_submission_against_base
     )
 
     from tracks import validate_config
+
 
 
 # ==========================================================
