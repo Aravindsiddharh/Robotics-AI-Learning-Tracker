@@ -99,6 +99,10 @@ jobs:
           node --version
           npm --version
 
+      # ------------------------------------------------------
+      # Dashboard application syntax
+      # ------------------------------------------------------
+
       - name: Check JavaScript syntax
         run: |
           node --check web/js/app.js
@@ -107,7 +111,24 @@ jobs:
           node --check web/js/track-manager.js
           node --check web/js/track-editor.js
           node --check web/js/configuration.js
+          node --check web/js/configuration-diff.js
+          node --check web/js/configuration-panel.js
+
+      # ------------------------------------------------------
+      # Configuration test syntax
+      # ------------------------------------------------------
+
+      - name: Check JavaScript test syntax
+        run: |
           node --check web/tests/configuration-bridge.mjs
+          node --check web/tests/configuration.test.js
+          node --check web/tests/configuration-diff.test.js
+          node --check web/tests/configuration-panel.test.js
+          node --check web/tests/track-interactions.test.js
+
+      # ------------------------------------------------------
+      # Complete JavaScript regression suite
+      # ------------------------------------------------------
 
       - name: Run JavaScript unit tests
         working-directory: web

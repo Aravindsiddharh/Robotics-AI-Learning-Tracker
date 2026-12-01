@@ -1,6 +1,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
 
 
 // ==========================================================
@@ -100,9 +101,75 @@ function createElement(properties = {}) {
 let importCounter = 0;
 
 
+function createDeferred() {
+
+    let resolve;
+    let reject;
+
+    const promise = new Promise((res, rej) => {
+
+        resolve = res;
+
+        reject = rej;
+    });
+
+    return {
+        promise,
+        resolve,
+        reject
+    };
+}
+
+
+function flushDashboard() {
+
+    return new Promise(resolve =>
+
+        setImmediate(resolve)
+    );
+}
+
+
+function createOperationGate() {
+
+    const deferred = createDeferred();
+
+    const entered = createDeferred();
+
+    return {
+
+        entered: entered.promise,
+
+        async wait() {
+
+            entered.resolve();
+
+            const error = await deferred.promise;
+
+            if (error) {
+
+                throw error;
+            }
+        },
+
+        succeed() {
+
+            deferred.resolve(null);
+        },
+
+        fail(message = "Simulated operation failure") {
+
+            deferred.resolve(new Error(message));
+        }
+    };
+}
+
+
+
 async function withDashboard(
     callback,
-    fixture = sampleData()
+    fixture = sampleData(),
+    options = {}
 ) {
 
     const globalNames = [
@@ -110,7 +177,9 @@ async function withDashboard(
         "window",
         "localStorage",
         "fetch",
-        "FormData"
+        "FormData",
+        "navigator",
+        "crypto"
     ];
 
     const originalGlobals = new Map(
@@ -143,6 +212,35 @@ async function withDashboard(
     let fetchCount = 0;
 
     let html = "";
+
+    let clipboardCount = 0;
+
+    let clipboardText = null;
+
+    const operationGates = [];
+
+    const pendingOperations = [];
+
+
+    function newGate() {
+
+        const gate = createOperationGate();
+
+        operationGates.push(gate);
+
+        return gate;
+    }
+
+
+    let fetchGate = options.pauseInitialLoad
+
+        ? newGate()
+
+        : null;
+
+
+    let clipboardGate = null;
+
 
 
     // Permanent dashboard elements.
@@ -408,9 +506,14 @@ async function withDashboard(
         });
 
 
+
         installGlobal("fetch", async path => {
 
             fetchCount++;
+
+            // Capture the gate associated with this request.
+
+            const activeGate = fetchGate;
 
             const key = path
 
@@ -421,9 +524,16 @@ async function withDashboard(
                 .replace(".json", "");
 
             assert.ok(
+
                 Object.hasOwn(data, key),
+
                 `Unexpected data request: ${path}`
             );
+
+            if (activeGate) {
+
+                await activeGate.wait();
+            }
 
             return {
 
@@ -435,6 +545,34 @@ async function withDashboard(
             };
         });
 
+
+
+        // Real cryptographic fingerprint generation.
+
+        installGlobal("crypto", webcrypto);
+
+
+        // Controlled clipboard simulation.
+
+        installGlobal("navigator", {
+
+            clipboard: {
+
+                async writeText(text) {
+
+                    clipboardCount++;
+
+                    const activeGate = clipboardGate;
+
+                    if (activeGate) {
+
+                        await activeGate.wait();
+                    }
+
+                    clipboardText = text;
+                }
+            }
+        });
 
         // Use real Node.js FormData values while
         // simulating construction from an HTML form.
@@ -477,19 +615,30 @@ async function withDashboard(
         );
 
 
-        assert.notEqual(
 
-            elements.get("#notice").textContent,
+        await flushDashboard();
 
-            "Unable to load dashboard data."
-        );
 
-        assert.equal(
+        // Existing tests require successful initialization.
+        // Asynchronous initialization tests may deliberately
+        // leave the first request pending.
 
-            elements.get("#refresh").disabled,
+        if (!options.pauseInitialLoad) {
 
-            false
-        );
+            assert.notEqual(
+
+                elements.get("#notice").textContent,
+
+                "Unable to load dashboard data."
+            );
+
+            assert.equal(
+
+                elements.get("#refresh").disabled,
+
+                false
+            );
+        }
 
 
         // Test interaction helpers.
@@ -508,6 +657,65 @@ async function withDashboard(
 
                 return fetchCount;
             },
+
+            getClipboardCount() {
+
+                return clipboardCount;
+            },
+
+            getClipboardText() {
+
+                return clipboardText;
+            },
+
+            getInitialFetchGate() {
+
+                return fetchGate;
+            },
+
+            pauseFetch() {
+
+                fetchGate = newGate();
+
+                return fetchGate;
+            },
+
+            resumeFetch() {
+
+                fetchGate?.succeed();
+
+                fetchGate = null;
+            },
+
+            useNormalFetch() {
+
+                fetchGate = null;
+            },
+
+            pauseClipboard() {
+
+                clipboardGate = newGate();
+
+                return clipboardGate;
+            },
+
+            resumeClipboard() {
+
+                clipboardGate?.succeed();
+
+                clipboardGate = null;
+            },
+
+            useNormalClipboard() {
+
+                clipboardGate = null;
+            },
+
+            async flush() {
+
+                await flushDashboard();
+            },
+
 
             getHTML() {
 
@@ -563,7 +771,14 @@ async function withDashboard(
                     "function"
                 );
 
-                return element.listeners.click();
+                const result = element.listeners.click();
+
+                if (result && typeof result.then === "function") {
+
+                    pendingOperations.push(result);
+                }
+
+                return result;
             },
 
             edit(trackId) {
@@ -664,6 +879,20 @@ async function withDashboard(
 
 
     } finally {
+
+
+        // Release every controlled operation before
+        // restoring the simulated browser environment.
+
+        for (const gate of operationGates) {
+
+            gate.succeed();
+        }
+
+        await Promise.allSettled(pendingOperations);
+
+        await flushDashboard();
+
 
         // Restore all original globals, even if
         // an assertion or application operation fails.
@@ -1567,4 +1796,941 @@ test("Editing preserves unchanged keywords containing commas", async () => {
         assert.equal(track.minutes, 90);
 
     }, fixture);
+});
+
+
+
+// ==========================================================
+// Permanent asynchronous dashboard interaction tests
+// ==========================================================
+
+const COPY_SUBMISSION =
+    "#copy-configuration-submission";
+
+const DOWNLOAD_SUBMISSION =
+    "#download-configuration-submission";
+
+
+function assertRefreshDisabled(environment, expected) {
+
+    assert.equal(
+
+        environment.getElement("#refresh").disabled,
+
+        expected
+    );
+}
+
+
+function assertExportDisabled(environment, expected) {
+
+    for (const selector of [
+
+        COPY_SUBMISSION,
+
+        DOWNLOAD_SUBMISSION
+
+    ]) {
+
+        const button =
+            environment.getElement(selector);
+
+        assert.ok(
+
+            button,
+
+            `Missing export control: ${selector}`
+        );
+
+        assert.equal(
+
+            button.disabled,
+
+            expected,
+
+            `Incorrect disabled state: ${selector}`
+        );
+    }
+}
+
+
+function assertLoadError(environment, message) {
+
+    assert.equal(
+
+        environment.elements.get("#notice").textContent,
+
+        "Unable to load dashboard data."
+    );
+
+    assert.ok(
+
+        environment.getHTML().includes(message)
+    );
+}
+
+
+function assertDraftPresent(environment) {
+
+    assert.ok(
+
+        environment.getHTML().includes(
+
+            "Reinforcement Learning"
+        )
+    );
+}
+
+
+async function startControlledCopy(environment) {
+
+    const gate = environment.pauseClipboard();
+
+    const operation = environment.click(
+        COPY_SUBMISSION
+    );
+
+    // Detect premature export completion rather than
+    // waiting indefinitely for clipboard entry.
+
+    await Promise.race([
+
+        gate.entered,
+
+        Promise.resolve(operation).then(() => {
+
+            throw new Error(
+
+                "Export completed before reaching clipboard"
+            );
+        })
+    ]);
+
+    return {
+        gate,
+        operation
+    };
+}
+
+
+// ==========================================================
+// Initial loading and recovery
+// ==========================================================
+
+
+// TEST 01
+
+test("Async: initial loading disables refresh", async () => {
+
+    await withDashboard(async env => {
+
+        assertRefreshDisabled(env, true);
+
+        assert.equal(env.getFetchCount(), 5);
+
+        assert.equal(
+
+            env.elements.get("#last-updated").textContent,
+
+            ""
+        );
+
+        env.resumeFetch();
+
+        await env.flush();
+
+        assertRefreshDisabled(env, false);
+
+    }, sampleData(), {
+
+        pauseInitialLoad: true
+    });
+});
+
+
+// TEST 02
+
+test("Async: successful initial loading renders dashboard", async () => {
+
+    await withDashboard(async env => {
+
+        env.resumeFetch();
+
+        await env.flush();
+
+        assert.equal(
+
+            env.elements.get("#page-title").textContent,
+
+            "Overview"
+        );
+
+        assert.equal(
+
+            env.elements.get("#last-updated").textContent,
+
+            "Analytics as of: 2000-01-01"
+        );
+
+        assertRefreshDisabled(env, false);
+
+        assert.ok(env.getHTML().length > 0);
+
+    }, sampleData(), {
+
+        pauseInitialLoad: true
+    });
+});
+
+
+// TEST 03
+
+test("Async: initial loading failure releases refresh lock", async () => {
+
+    await withDashboard(async env => {
+
+        const gate = env.getInitialFetchGate();
+
+        gate.fail("Initial network failure");
+
+        env.useNormalFetch();
+
+        await env.flush();
+
+        assertLoadError(
+
+            env,
+
+            "Initial network failure"
+        );
+
+        assertRefreshDisabled(env, false);
+
+    }, sampleData(), {
+
+        pauseInitialLoad: true
+    });
+});
+
+
+// TEST 04
+
+test("Async: retry recovers from initial loading failure", async () => {
+
+    await withDashboard(async env => {
+
+        env.getInitialFetchGate().fail(
+
+            "Initial request rejected"
+        );
+
+        env.useNormalFetch();
+
+        await env.flush();
+
+        assertLoadError(
+
+            env,
+
+            "Initial request rejected"
+        );
+
+        await env.click("#refresh");
+
+        assertRefreshDisabled(env, false);
+
+        assert.equal(
+
+            env.elements.get("#page-title").textContent,
+
+            "Overview"
+        );
+
+        assert.equal(
+
+            env.getFetchCount(),
+
+            10
+        );
+
+        assert.ok(
+
+            !env.getHTML().includes(
+
+                "Initial request rejected"
+            )
+        );
+
+    }, sampleData(), {
+
+        pauseInitialLoad: true
+    });
+});
+
+
+// ==========================================================
+// Refresh lifecycle and duplicate prevention
+// ==========================================================
+
+
+// TEST 05
+
+test("Async: pending refresh disables refresh control", async () => {
+
+    await withDashboard(async env => {
+
+        const gate = env.pauseFetch();
+
+        const operation = env.click("#refresh");
+
+        assertRefreshDisabled(env, true);
+
+        assert.equal(env.getFetchCount(), 10);
+
+        gate.succeed();
+
+        await operation;
+
+        assertRefreshDisabled(env, false);
+    });
+});
+
+
+// TEST 06
+
+test("Async: successful refresh displays updated analytics", async () => {
+
+    await withDashboard(async env => {
+
+        env.data.analytics.as_of_date =
+
+            "2000-01-02";
+
+        const gate = env.pauseFetch();
+
+        const operation = env.click("#refresh");
+
+        assert.equal(
+
+            env.elements.get("#last-updated").textContent,
+
+            "Analytics as of: 2000-01-01"
+        );
+
+        gate.succeed();
+
+        await operation;
+
+        assert.equal(
+
+            env.elements.get("#last-updated").textContent,
+
+            "Analytics as of: 2000-01-02"
+        );
+
+        assertRefreshDisabled(env, false);
+    });
+});
+
+
+// TEST 07
+
+test("Async: failed refresh preserves configuration draft", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const gate = env.pauseFetch();
+
+        const operation = env.click("#refresh");
+
+        gate.fail("Refresh network failure");
+
+        env.useNormalFetch();
+
+        await operation;
+
+        assertLoadError(
+
+            env,
+
+            "Refresh network failure"
+        );
+
+        assertRefreshDisabled(env, false);
+
+        // Navigate away and return to verify
+        // the existing draft survived in memory.
+
+        env.navigate("overview");
+
+        env.navigate("manage");
+
+        assertDraftPresent(env);
+
+        assertExportDisabled(env, false);
+    });
+});
+
+
+// TEST 08
+
+test("Async: retry after failed refresh restores dashboard", async () => {
+
+    await withDashboard(async env => {
+
+        const gate = env.pauseFetch();
+
+        const operation = env.click("#refresh");
+
+        gate.fail("Temporary network failure");
+
+        env.useNormalFetch();
+
+        await operation;
+
+        assertLoadError(
+
+            env,
+
+            "Temporary network failure"
+        );
+
+        env.data.analytics.as_of_date =
+
+            "2000-01-03";
+
+        await env.click("#refresh");
+
+        assertRefreshDisabled(env, false);
+
+        assert.equal(
+
+            env.elements.get("#last-updated").textContent,
+
+            "Analytics as of: 2000-01-03"
+        );
+
+        assert.equal(env.getFetchCount(), 15);
+
+        assert.ok(
+
+            !env.getHTML().includes(
+
+                "Temporary network failure"
+            )
+        );
+    });
+});
+
+
+// TEST 09
+
+test("Async: duplicate refresh does not issue more requests", async () => {
+
+    await withDashboard(async env => {
+
+        const gate = env.pauseFetch();
+
+        const operation = env.click("#refresh");
+
+        const requestCount = env.getFetchCount();
+
+        await env.click("#refresh");
+
+        await env.click("#refresh");
+
+        assert.equal(
+
+            env.getFetchCount(),
+
+            requestCount
+        );
+
+        assertRefreshDisabled(env, true);
+
+        gate.succeed();
+
+        await operation;
+
+        assertRefreshDisabled(env, false);
+    });
+});
+
+
+// ==========================================================
+// Mutual exclusion between refresh and export
+// ==========================================================
+
+
+// TEST 10
+
+test("Async: pending refresh blocks configuration export", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const gate = env.pauseFetch();
+
+        const operation = env.click("#refresh");
+
+        assertRefreshDisabled(env, true);
+
+        assertExportDisabled(env, true);
+
+        await env.click(COPY_SUBMISSION);
+
+        await env.click(DOWNLOAD_SUBMISSION);
+
+        assert.equal(env.getClipboardCount(), 0);
+
+        gate.succeed();
+
+        await operation;
+
+        assertRefreshDisabled(env, false);
+
+        // A successful refresh discards the old draft.
+
+        assertExportDisabled(env, true);
+
+        assert.ok(
+
+            !env.getHTML().includes(
+
+                "Reinforcement Learning"
+            )
+        );
+    });
+});
+
+
+// TEST 11
+
+test("Async: pending export blocks dashboard refresh", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const { gate, operation } =
+
+            await startControlledCopy(env);
+
+        assertRefreshDisabled(env, true);
+
+        assertExportDisabled(env, true);
+
+        const requestCount = env.getFetchCount();
+
+        await env.click("#refresh");
+
+        assert.equal(
+
+            env.getFetchCount(),
+
+            requestCount
+        );
+
+        gate.succeed();
+
+        await operation;
+
+        assertRefreshDisabled(env, false);
+
+        assertExportDisabled(env, false);
+    });
+});
+
+
+// ==========================================================
+// Export lifecycle and duplicate prevention
+// ==========================================================
+
+
+// TEST 12
+
+test("Async: pending clipboard export disables editing controls", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const { gate, operation } =
+
+            await startControlledCopy(env);
+
+        assertRefreshDisabled(env, true);
+
+        assertExportDisabled(env, true);
+
+        assert.equal(
+
+            env.getElement("#add-learning-track").disabled,
+
+            true
+        );
+
+        assert.equal(
+
+            env.getElement("#reset-configuration").disabled,
+
+            true
+        );
+
+        assert.equal(env.getClipboardCount(), 1);
+
+        assert.equal(env.getClipboardText(), null);
+
+        gate.succeed();
+
+        await operation;
+    });
+});
+
+
+// TEST 13
+
+test("Async: successful export restores controls and retains draft", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const { gate, operation } =
+
+            await startControlledCopy(env);
+
+        gate.succeed();
+
+        await operation;
+
+        assertRefreshDisabled(env, false);
+
+        assertExportDisabled(env, false);
+
+        assertDraftPresent(env);
+
+        const submission = JSON.parse(
+
+            env.getClipboardText()
+        );
+
+        assert.ok(
+
+            submission.configuration.tracks.some(
+
+                track => track.id === "rl"
+            )
+        );
+
+        assert.ok(submission.base_fingerprint);
+
+        assert.ok(submission.proposed_fingerprint);
+
+        assert.notEqual(
+
+            submission.base_fingerprint,
+
+            submission.proposed_fingerprint
+        );
+
+        assert.ok(
+
+            env.getHTML().includes(
+
+                "Submission JSON copied to clipboard"
+            )
+        );
+
+        assert.ok(
+
+            env.getHTML().includes(
+
+                "Your configuration is still unsaved"
+            )
+        );
+    });
+});
+
+
+// TEST 14
+
+test("Async: failed clipboard export restores controls", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const { gate, operation } =
+
+            await startControlledCopy(env);
+
+        gate.fail("Clipboard permission denied");
+
+        await operation;
+
+        assertRefreshDisabled(env, false);
+
+        assertExportDisabled(env, false);
+
+        assertDraftPresent(env);
+
+        assert.equal(env.getClipboardText(), null);
+
+        assert.ok(
+
+            env.getHTML().includes(
+
+                "Clipboard permission denied"
+            )
+        );
+    });
+});
+
+
+// TEST 15
+
+test("Async: retry after clipboard failure succeeds", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const { gate, operation } =
+
+            await startControlledCopy(env);
+
+        gate.fail("Temporary clipboard failure");
+
+        await operation;
+
+        env.useNormalClipboard();
+
+        await env.click(COPY_SUBMISSION);
+
+        assert.equal(env.getClipboardCount(), 2);
+
+        assert.ok(env.getClipboardText());
+
+        assertRefreshDisabled(env, false);
+
+        assertExportDisabled(env, false);
+
+        assert.ok(
+
+            !env.getHTML().includes(
+
+                "Temporary clipboard failure"
+            )
+        );
+
+        assert.ok(
+
+            env.getHTML().includes(
+
+                "Submission JSON copied to clipboard"
+            )
+        );
+    });
+});
+
+
+// TEST 16
+
+test("Async: duplicate export is rejected while clipboard is pending", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const { gate, operation } =
+
+            await startControlledCopy(env);
+
+        await env.click(COPY_SUBMISSION);
+
+        await env.click(DOWNLOAD_SUBMISSION);
+
+        assert.equal(env.getClipboardCount(), 1);
+
+        assert.equal(env.getClipboardText(), null);
+
+        assertExportDisabled(env, true);
+
+        gate.succeed();
+
+        await operation;
+
+        assert.equal(env.getClipboardCount(), 1);
+
+        assertExportDisabled(env, false);
+    });
+});
+
+
+// ==========================================================
+// Navigation and asynchronous recovery
+// ==========================================================
+
+
+// TEST 17
+
+test("Async: navigation during refresh preserves selected page", async () => {
+
+    await withDashboard(async env => {
+
+        const gate = env.pauseFetch();
+
+        const operation = env.click("#refresh");
+
+        env.navigate("development");
+
+        assert.equal(
+
+            env.elements.get("#page-title").textContent,
+
+            "Technical Development"
+        );
+
+        assertRefreshDisabled(env, true);
+
+        gate.succeed();
+
+        await operation;
+
+        assert.equal(
+
+            env.elements.get("#page-title").textContent,
+
+            "Technical Development"
+        );
+
+        assertRefreshDisabled(env, false);
+    });
+});
+
+
+// TEST 18
+
+test("Async: navigation during export preserves page and draft", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const { gate, operation } =
+
+            await startControlledCopy(env);
+
+        env.navigate("overview");
+
+        assertRefreshDisabled(env, true);
+
+        gate.succeed();
+
+        await operation;
+
+        assert.equal(
+
+            env.elements.get("#page-title").textContent,
+
+            "Overview"
+        );
+
+        assertRefreshDisabled(env, false);
+
+        env.navigate("manage");
+
+        assertDraftPresent(env);
+
+        assertExportDisabled(env, false);
+
+        assert.ok(
+
+            env.getHTML().includes(
+
+                "Submission JSON copied to clipboard"
+            )
+        );
+    });
+});
+
+
+// TEST 19
+
+test("Async: consecutive operation failures release all locks", async () => {
+
+    await withDashboard(async env => {
+
+        addSampleTrack(env);
+
+        const copy = await startControlledCopy(env);
+
+        copy.gate.fail("Controlled export failure");
+
+        await copy.operation;
+
+        assertRefreshDisabled(env, false);
+
+        assertExportDisabled(env, false);
+
+        const fetch = env.pauseFetch();
+
+        const refresh = env.click("#refresh");
+
+        fetch.fail("Controlled refresh failure");
+
+        env.useNormalFetch();
+
+        await refresh;
+
+        assertRefreshDisabled(env, false);
+
+        assertLoadError(
+
+            env,
+
+            "Controlled refresh failure"
+        );
+
+        env.navigate("overview");
+
+        env.navigate("manage");
+
+        assertDraftPresent(env);
+
+        assertExportDisabled(env, false);
+
+        env.useNormalClipboard();
+
+        await env.click(COPY_SUBMISSION);
+
+        assert.equal(env.getClipboardCount(), 2);
+
+        assert.ok(env.getClipboardText());
+
+        assertRefreshDisabled(env, false);
+
+        assertExportDisabled(env, false);
+
+        // Verify that refresh remains available after
+        // successful recovery from both failures.
+
+        await env.click("#refresh");
+
+        assertRefreshDisabled(env, false);
+
+        assertExportDisabled(env, true);
+
+        assert.ok(
+
+            !env.getHTML().includes(
+
+                "Reinforcement Learning"
+            )
+        );
+    });
 });

@@ -560,3 +560,255 @@ pre {
         flex: 1;
     }
 }
+
+
+/* ==========================================================
+   Configuration submission controls
+   ========================================================== */
+
+.configuration-submission {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.configuration-submission h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+.configuration-submission .editor-actions {
+    margin-top: 16px;
+}
+
+.configuration-submission button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.submission-message {
+    margin-top: 14px;
+    color: var(--success);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.submission-error {
+    margin-top: 14px;
+    color: var(--danger, #dc2626);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.submission-message:empty,
+.submission-error:empty {
+    display: none;
+}
+
+.submission-security-note {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.submission-instructions {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+}
+
+.submission-instructions h4 {
+    margin: 0 0 12px;
+}
+
+.submission-instructions ol {
+    padding-left: 22px;
+    line-height: 1.8;
+}
+
+.submission-command {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--secondary);
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+
+    .configuration-submission .editor-actions {
+        flex-direction: column;
+    }
+
+    .configuration-submission .editor-actions button {
+        width: 100%;
+    }
+}
+
+
+/* ==========================================================
+   Structured configuration change preview
+   ========================================================== */
+
+.configuration-change-preview {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.configuration-change-preview h3 {
+    margin: 0 0 16px;
+    font-size: 17px;
+}
+
+.configuration-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.configuration-summary-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+}
+
+.configuration-summary-grid strong {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.configuration-change-track {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    overflow-wrap: anywhere;
+}
+
+.configuration-change-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.configuration-change-field {
+    display: grid;
+    grid-template-columns:
+        minmax(120px, 1fr)
+        minmax(0, 2fr);
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.configuration-change-values {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.configuration-before {
+    color: var(--muted);
+    text-decoration: line-through;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.configuration-after {
+    color: var(--success);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+
+    .configuration-summary-grid {
+        gap: 8px;
+    }
+
+    .configuration-summary-grid > div {
+        padding: 10px;
+    }
+
+    .configuration-change-field {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+
+/* ==========================================================
+   Authenticated configuration submission instructions
+   ========================================================== */
+
+.submission-step {
+    margin-top: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.submission-step h5,
+.submission-safety h5 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.submission-step p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.submission-warning {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--warning, #f59e0b);
+    border-radius: 6px;
+    background: var(--secondary);
+    color: var(--warning, #f59e0b);
+}
+
+.submission-safety {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+}
+
+.submission-safety ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+
+/* ==========================================================
+   Configuration operation protection
+   ========================================================== */
+
+.editor-actions button:disabled,
+.management-track button:disabled,
+.management-toolbar button:disabled,
+#refresh:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

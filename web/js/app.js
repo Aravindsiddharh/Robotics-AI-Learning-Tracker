@@ -17,6 +17,23 @@ import {
     parseTrackForm
 } from "./track-editor.js";
 
+import {
+    renderConfigurationSubmissionControls,
+    renderConfigurationChangePreview
+} from "./configuration-panel.js";
+
+import {
+    inspectDraftChanges
+} from "./configuration-diff.js";
+
+import {
+    createDraftSubmission,
+    downloadSubmissionPackage,
+    copySubmissionPackage,
+    verifySubmissionAgainstBase,
+    canonicalStringify,
+    SUBMISSION_FILENAME
+} from "./configuration.js";
 
 const content = document.querySelector("#content");
 const notice = document.querySelector("#notice");
@@ -36,6 +53,16 @@ let editorMode = null;
 let editingTrackId = null;
 
 let showConfigurationPreview = false;
+
+let submissionBusy = false;
+
+let refreshBusy = false;
+
+let submissionMessage = "";
+
+let submissionError = "";
+
+let showSubmissionInstructions = false;
 
 const titles = {
     overview: "Overview",
@@ -631,6 +658,29 @@ function getEffectiveDashboardData() {
     };
 }
 
+function renderDraftChangePreview() {
+
+    try {
+
+        const inspection = inspectDraftChanges(
+            managementDraft
+        );
+
+        return renderConfigurationChangePreview(
+            inspection
+        );
+
+    } catch (error) {
+
+        return `
+            <p class="error" role="alert">
+                Unable to inspect configuration:
+                ${e(error.message)}
+            </p>
+        `;
+    }
+}
+
 function manage(view) {
 
     if (!managementDraft) {
@@ -710,6 +760,19 @@ function manage(view) {
                 : ""
             }
 
+            ${hasChanges
+                ? renderDraftChangePreview()
+                : ""
+            }
+
+            ${renderConfigurationSubmissionControls({
+                    hasChanges,
+                    busy: submissionBusy,
+                    message: submissionMessage,
+                    error: submissionError,
+                    showInstructions: showSubmissionInstructions
+                })}
+
         </section>
     `;
 
@@ -720,6 +783,131 @@ function manage(view) {
             view.today,
             managementFilter
         );
+}
+
+function clearSubmissionFeedback() {
+
+    submissionMessage = "";
+
+    submissionError = "";
+}
+
+
+
+
+async function exportConfigurationSubmission(operation) {
+
+    if (!["download", "copy"].includes(operation)) {
+
+        return;
+    }
+
+    if (
+        submissionBusy ||
+        refreshBusy ||
+        !managementDraft ||
+        !managementDraft.hasChanges() ||
+        editorMode !== null
+    ) {
+
+        return;
+    }
+
+    const activeDraft = managementDraft;
+
+    let originalSnapshot = null;
+    let proposedSnapshot = null;
+    let proposedCanonical = null;
+
+    submissionBusy = true;
+
+    clearSubmissionFeedback();
+
+    try {
+
+        originalSnapshot = activeDraft.getOriginal();
+
+        proposedSnapshot = activeDraft.getConfig();
+
+        proposedCanonical = canonicalStringify(
+            proposedSnapshot
+        );
+
+        render();
+
+        const submission = await createDraftSubmission({
+            getOriginal: () => originalSnapshot,
+            getConfig: () => proposedSnapshot
+        });
+
+        await verifySubmissionAgainstBase(
+            submission,
+            originalSnapshot
+        );
+
+        if (
+            managementDraft !== activeDraft ||
+            canonicalStringify(
+                activeDraft.getConfig()
+            ) !== proposedCanonical
+        ) {
+
+            throw new Error(
+                "Configuration changed during export. " +
+                "Review your changes and try again."
+            );
+        }
+
+        if (operation === "download") {
+
+            await downloadSubmissionPackage(
+                submission
+            );
+
+        } else {
+
+            await copySubmissionPackage(
+                submission
+            );
+        }
+
+        if (
+            managementDraft !== activeDraft ||
+            canonicalStringify(
+                activeDraft.getConfig()
+            ) !== proposedCanonical
+        ) {
+
+            return;
+        }
+
+        submissionMessage =
+            operation === "download"
+
+                ? `Submission download initiated: ${SUBMISSION_FILENAME}. ` +
+                  "Your configuration is still unsaved."
+
+                : "Submission JSON copied to clipboard. " +
+                  "Your configuration is still unsaved.";
+
+    } catch (error) {
+
+        if (managementDraft === activeDraft) {
+
+            submissionError =
+                error instanceof Error
+
+                    ? error.message
+
+                    : "Unable to export configuration submission.";
+        }
+
+    } finally {
+
+        submissionBusy = false;
+
+        render();
+    }
 }
 
 
@@ -761,6 +949,11 @@ function bindTrackManagerEvents() {
 
         addButton.addEventListener("click", () => {
 
+            if (submissionBusy) {
+
+                return;
+            }
+
             editorMode = "add";
 
             editingTrackId = null;
@@ -778,6 +971,11 @@ function bindTrackManagerEvents() {
         .forEach(button => {
 
             button.addEventListener("click", () => {
+
+                if (submissionBusy) {
+
+                    return;
+                }
 
                 editorMode = "edit";
 
@@ -807,6 +1005,54 @@ function bindTrackManagerEvents() {
         });
     }
 
+    // Download verified configuration submission.
+
+    const downloadSubmissionButton = document.querySelector(
+        "#download-configuration-submission"
+    );
+
+    if (downloadSubmissionButton) {
+
+        downloadSubmissionButton.addEventListener(
+            "click",
+            () => exportConfigurationSubmission("download")
+        );
+    }
+
+
+    // Copy verified configuration submission.
+
+    const copySubmissionButton = document.querySelector(
+        "#copy-configuration-submission"
+    );
+
+    if (copySubmissionButton) {
+
+        copySubmissionButton.addEventListener(
+            "click",
+            () => exportConfigurationSubmission("copy")
+        );
+    }
+
+    // Toggle configuration submission instructions.
+
+    const instructionsButton = document.querySelector(
+        "#show-submission-instructions"
+    );
+
+    if (instructionsButton) {
+
+        instructionsButton.addEventListener(
+            "click",
+            () => {
+
+                showSubmissionInstructions =
+                    !showSubmissionInstructions;
+
+                render();
+            }
+        );
+    }
 
     // Reset the draft configuration.
 
@@ -818,7 +1064,11 @@ function bindTrackManagerEvents() {
 
         resetButton.addEventListener("click", () => {
 
-            if (!managementDraft.hasChanges()) {
+            if (
+                submissionBusy ||
+                !managementDraft ||
+                !managementDraft.hasChanges()
+            ) {
 
                 return;
             }
@@ -833,6 +1083,10 @@ function bindTrackManagerEvents() {
             }
 
             managementDraft.reset();
+
+            clearSubmissionFeedback();
+
+            showSubmissionInstructions = false;
 
             closeTrackEditor();
 
@@ -903,6 +1157,10 @@ function bindTrackEditorEvents() {
 
             closeTrackEditor();
 
+            clearSubmissionFeedback();
+
+            managementFilter = "all";
+
             render();
         });
     }
@@ -913,6 +1171,10 @@ function bindTrackEditorEvents() {
     form.addEventListener("submit", event => {
 
         event.preventDefault();
+        if (submissionBusy) {
+
+            return;
+        }
 
         if (errorElement) {
 
@@ -982,6 +1244,75 @@ function bindTrackEditorEvents() {
 }
 
 
+
+function syncSubmissionControls() {
+
+    const operationBusy =
+        submissionBusy || refreshBusy;
+
+    const refreshButton = document.querySelector(
+        "#refresh"
+    );
+
+    if (refreshButton) {
+
+        refreshButton.disabled = operationBusy;
+    }
+
+    if (currentPage !== "manage") {
+
+        return;
+    }
+
+    const addButton = document.querySelector(
+        "#add-learning-track"
+    );
+
+    if (addButton) {
+
+        addButton.disabled = operationBusy;
+    }
+
+    document.querySelectorAll("[data-edit-track]")
+        .forEach(button => {
+
+            button.disabled = operationBusy;
+        });
+
+    const resetButton = document.querySelector(
+        "#reset-configuration"
+    );
+
+    if (resetButton) {
+
+        resetButton.disabled =
+            operationBusy ||
+            !managementDraft?.hasChanges();
+    }
+
+    for (const selector of [
+        "#download-configuration-submission",
+        "#copy-configuration-submission"
+    ]) {
+
+        const button = document.querySelector(selector);
+
+        if (button) {
+
+            button.disabled =
+                operationBusy ||
+                !managementDraft?.hasChanges() ||
+                editorMode !== null;
+        }
+    }
+
+    document.querySelectorAll(
+        '#track-editor-form button[type="submit"]'
+    ).forEach(button => {
+
+        button.disabled = operationBusy;
+    });
+}
 
 
 function render() {
@@ -1060,7 +1391,7 @@ function render() {
 
     content.innerHTML = pages[currentPage](view);
 
-
+    syncSubmissionControls();
     // Bind the appropriate management events.
 
     if (currentPage === "manage") {
@@ -1080,6 +1411,11 @@ function render() {
 
 
 async function refresh() {
+
+    if (submissionBusy || refreshBusy) {
+
+        return;
+    }
 
     if (
         managementDraft?.hasChanges() ||
@@ -1102,7 +1438,11 @@ async function refresh() {
         "#refresh"
     );
 
+    refreshBusy = true;
+
     button.disabled = true;
+
+    syncSubmissionControls();
 
     try {
 
@@ -1113,6 +1453,10 @@ async function refresh() {
         managementFilter = "all";
 
         showConfigurationPreview = false;
+
+        showSubmissionInstructions = false;
+
+        clearSubmissionFeedback();
 
         closeTrackEditor();
 
@@ -1141,7 +1485,8 @@ async function refresh() {
 
     } finally {
 
-        button.disabled = false;
+        refreshBusy = false;
+        syncSubmissionControls();
     }
 }
 
