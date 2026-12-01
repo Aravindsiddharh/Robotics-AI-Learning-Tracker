@@ -455,7 +455,8 @@ export function renderTrackManager(
                 Add and edit learning tracks using the
                 temporary configuration workspace.
 
-                Permanent GitHub saving is not enabled yet.
+                Export a verified submission and use the authenticated
+                CLI and pull request review to save changes permanently.
 
             </p>
 

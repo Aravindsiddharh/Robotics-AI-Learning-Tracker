@@ -401,23 +401,24 @@ test("Instructions contain the read-only submission command", () => {
 });
 
 
-test("Development instructions do not authorize repository writes", () => {
+test("Instructions require receipt-based explicit authorization", () => {
 
     const html = renderSubmissionInstructions();
+    const prepare = 'python3 scripts/configuration.py prepare "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"';
+    const recover = 'python3 scripts/configuration.py recover "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"';
+    const resume = 'python3 scripts/configuration.py resume "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"';
 
-    assert.ok(
-        html.includes("submission-warning")
-    );
-
-    assert.ok(
-        html.includes("Use preview mode only")
-    );
-
-    assert.ok(!html.includes("--apply"));
-
-    assert.ok(
-        html.includes("Safety guarantees")
-    );
+    assert.ok(html.includes('RECEIPT_FILE="$SUBMISSION_FILE.receipt.json"'));
+    assert.ok(html.includes("submission-warning"));
+    assert.ok(html.includes(prepare));
+    assert.ok(html.includes(recover));
+    assert.ok(html.includes(resume + "</pre>"));
+    assert.ok(html.includes(resume + " --apply"));
+    assert.ok(html.indexOf(prepare) < html.indexOf(recover));
+    assert.ok(html.indexOf(recover) < html.indexOf(resume));
+    assert.ok(!html.includes('submit "$SUBMISSION_FILE" --apply'));
+    assert.ok(html.includes("No automatic merge occurs"));
+    assert.ok(html.includes("Safety guarantees"));
 });
 
 

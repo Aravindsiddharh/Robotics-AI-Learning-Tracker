@@ -1,3 +1,29 @@
+## v2.1.0 — Dynamic Learning Track Management (release candidate)
+
+### Added
+
+- Interactive track management with draft editing, lifecycle statuses, scheduling, prerequisites and classification keywords.
+- Structured configuration change preview and verified JSON export.
+- Authenticated receipt-based CLI preparation, recovery and explicit submission.
+- Deterministic submission branches and verified commit reuse.
+- Atomic receipt persistence and repository/destination locking.
+- Asynchronous dashboard operation safeguards.
+
+### Security and recovery
+
+- Configuration fingerprints, protected track IDs and global schedule fields.
+- Explicit authorization for remote writes, draft pull requests and manual merge only.
+- Recovery after interruption and compatibility with legacy receipts.
+- Linux advisory locks coordinate linked worktrees, not independent clones.
+
+### Verification
+
+- Development checkpoint `ab51889`: 699 Python and 401 JavaScript tests passed locally and in GitHub Actions.
+- Live isolated Git preparation, deterministic reuse, receipt recovery and linked-worktree contention checks passed.
+- Private integration repository: verified branch push, draft PR creation, recovery and repeated resume without duplicate PRs. Production remote branches and pull requests remained unchanged.
+
+---
+
 ## v2.0.0 - 2026-11-28
 
 ### Added

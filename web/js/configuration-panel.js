@@ -190,6 +190,8 @@ export function renderSubmissionInstructions() {
 
                 <pre class="submission-command">SUBMISSION_FILE="$HOME/Downloads/learning-configuration-submission.json"
 
+RECEIPT_FILE="$SUBMISSION_FILE.receipt.json"
+
 ls -lh "$SUBMISSION_FILE"</pre>
 
                 <p class="muted">
@@ -223,25 +225,31 @@ ls -lh "$SUBMISSION_FILE"</pre>
 
             <div class="submission-step">
 
-                <h5>Step 6 — Authorized submission</h5>
+                <h5>Step 6 — Prepare and authorize submission</h5>
 
-                <p>
+                <p>Prepare a local commit and save a recovery receipt.</p>
 
-                    After successful validation, the
-                    authenticated backend can create
-                    an isolated configuration branch
-                    and a draft pull request.
+                <pre class="submission-command">python3 scripts/configuration.py prepare "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"</pre>
 
-                </p>
+                <p>Inspect recovery status and preview the next operation.</p>
+
+                <pre class="submission-command">python3 scripts/configuration.py recover "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"
+
+python3 scripts/configuration.py resume "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE"</pre>
 
                 <p class="submission-warning">
+                    Review the preview before explicitly authorizing a GitHub
+                    branch and draft pull request. No automatic merge occurs.
+                </p>
 
-                    Repository-writing operations are
-                    not enabled for this development
-                    checkpoint. Use preview mode only
-                    until submission safety verification
-                    is complete.
+                <pre class="submission-command">python3 scripts/configuration.py resume "$SUBMISSION_FILE" --receipt "$RECEIPT_FILE" --apply</pre>
 
+                <p class="muted">
+                    Keep the original submission and receipt outside the repository.
+                    If interrupted or the receipt already exists, skip preparation
+                    and use recover, then resume with the same receipt. If recovery
+                    reports a conflict or stale configuration, stop and review it.
+                    For a new proposal, use a new receipt path.
                 </p>
 
             </div>
