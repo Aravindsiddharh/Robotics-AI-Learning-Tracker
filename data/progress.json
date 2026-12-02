@@ -10,13 +10,13 @@
         "planned_study_hours": 8.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 0
     },
     "daily_records": [
         {
             "issue_number": 14,
             "date": "2026-12-01",
-            "state": "open",
+            "state": "closed",
             "completed_tasks": 2,
             "pending_tasks": 4,
             "total_tasks": 6,
