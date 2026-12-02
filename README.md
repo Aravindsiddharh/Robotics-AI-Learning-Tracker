@@ -13,21 +13,21 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 **Learning plan is in progress.**
 
-**Analytics as of:** 01 December 2026
+**Analytics as of:** 02 December 2026
 
 ### Overall Performance
 
 | Metric | Value |
 |---|---|
-| Task completion | ░░░░░░░░░░ N/A |
-| Completed tasks | 0 |
-| Pending tasks | 0 |
-| Planned study hours | 0.00 h |
+| Task completion | ███░░░░░░░ 33.3% |
+| Completed tasks | 2 |
+| Pending tasks | 4 |
+| Planned study hours | 8.00 h |
 | Reported study hours | 0.00 h |
 | Schedule adherence | N/A |
-| Learning consistency | N/A |
-| Current learning streak | 0 days |
-| Longest learning streak | 0 days |
+| Learning consistency | 100.0% |
+| Current learning streak | 1 days |
+| Longest learning streak | 1 days |
 | Technical commits | 0 |
 | Active development days | 0 |
 
@@ -35,12 +35,12 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 | Learning track | Status | Study target | Completed | Progress |
 |---|---|---|---:|---|
-| Multi-robot fleet — Jazzy migration | Active | 90 min | 0/0 | ░░░░░░░░░░ N/A |
-| Machine Learning | Active | 60 min | 0/0 | ░░░░░░░░░░ N/A |
-| Robotics — Coursera | Active | 45 min | 0/0 | ░░░░░░░░░░ N/A |
-| Mathematics for ML — Coursera | Active | 30 min | 0/0 | ░░░░░░░░░░ N/A |
-| Isaac Sim Self-Driving Car | Active | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 0/0 | ░░░░░░░░░░ N/A |
-| GitHub documentation | Active | 15 min | 0/0 | ░░░░░░░░░░ N/A |
+| Multi-robot fleet — Jazzy migration | Active | 90 min | 0/1 | ░░░░░░░░░░ 0.0% |
+| Machine Learning | Active | 60 min | 0/1 | ░░░░░░░░░░ 0.0% |
+| Robotics — Coursera | Active | 45 min | 0/1 | ░░░░░░░░░░ 0.0% |
+| Mathematics for ML — Coursera | Active | 30 min | 0/1 | ░░░░░░░░░░ 0.0% |
+| Isaac Sim Self-Driving Car | Active | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 1/1 | ██████████ 100.0% |
+| GitHub documentation | Active | 15 min | 1/1 | ██████████ 100.0% |
 | Deep Learning | Blocked | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | Self-Driving Cars Specialization — Coursera | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | OpenCV and Computer Vision | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
@@ -64,21 +64,28 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 ### Pending Learning Tasks
 
-**Total pending activities:** 0
+**Total pending activities:** 4
 
-No pending learning activities.
+| Date | Track | Learning issue |
+|---|---|---|
+| 2026-12-01 | fleet | [#14](../../issues/14) |
+| 2026-12-01 | ml | [#14](../../issues/14) |
+| 2026-12-01 | robotics | [#14](../../issues/14) |
+| 2026-12-01 | math | [#14](../../issues/14) |
 
 ### Recent Learning Activity
 
-No learning activity recorded yet.
+| Date | Planned minutes | Actual minutes | Completed | Commits |
+|---|---:|---:|---:|---:|
+| 2026-12-01 | 480 | N/A | 2 | 0 |
 
 ### Data Quality
 
 | Metric | Value |
 |---|---:|
-| Scheduled days missing study hours | 0 |
+| Scheduled days missing study hours | 1 |
 | Daily records without task details | 0 |
-| Reporting coverage | N/A |
+| Reporting coverage | 0.0% |
 
 *Automatically generated from learning analytics by GitHub Actions.*
 
