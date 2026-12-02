@@ -3,10 +3,10 @@
         "learning_days": 1,
         "daily_records": 1,
         "fully_completed_days": 0,
-        "completed_tasks": 0,
-        "pending_tasks": 6,
+        "completed_tasks": 2,
+        "pending_tasks": 4,
         "total_tasks": 6,
-        "completion_percentage": 0.0,
+        "completion_percentage": 33.33,
         "planned_study_hours": 8.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
@@ -17,10 +17,10 @@
             "issue_number": 14,
             "date": "2026-12-01",
             "state": "open",
-            "completed_tasks": 0,
-            "pending_tasks": 6,
+            "completed_tasks": 2,
+            "pending_tasks": 4,
             "total_tasks": 6,
-            "completion_percentage": 0.0,
+            "completion_percentage": 33.33,
             "planned_minutes": 480,
             "actual_minutes": null,
             "tasks": [
@@ -50,13 +50,13 @@
                 },
                 {
                     "description": "Isaac Sim Self-Driving Car (14:30–18:30 IST) — 240 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 240,
                     "track_id": "isaac"
                 },
                 {
                     "description": "GitHub documentation — 15 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 15,
                     "track_id": "git"
                 }
