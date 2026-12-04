@@ -4,14 +4,14 @@
         "learning_days": 3,
         "daily_records": 3,
         "fully_completed_days": 0,
-        "completed_tasks": 5,
-        "pending_tasks": 13,
+        "completed_tasks": 6,
+        "pending_tasks": 12,
         "total_tasks": 18,
-        "completion_percentage": 27.78,
+        "completion_percentage": 33.33,
         "planned_study_hours": 24.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 0
     },
     "consistency": {
         "scheduled_learning_days": 3,
@@ -48,10 +48,10 @@
         },
         "isaac": {
             "total_tasks": 3,
-            "completed_tasks": 2,
-            "pending_tasks": 1,
+            "completed_tasks": 3,
+            "pending_tasks": 0,
             "planned_minutes": 720,
-            "completion_percentage": 66.67
+            "completion_percentage": 100.0
         },
         "math": {
             "total_tasks": 3,
@@ -159,7 +159,7 @@
             "track": "fleet",
             "description": "Multi-robot fleet — Jazzy migration — 90 min",
             "planned_minutes": 90,
-            "issue_state": "open"
+            "issue_state": "closed"
         },
         {
             "date": "2026-12-04",
@@ -167,7 +167,7 @@
             "track": "ml",
             "description": "Machine Learning — 60 min",
             "planned_minutes": 60,
-            "issue_state": "open"
+            "issue_state": "closed"
         },
         {
             "date": "2026-12-04",
@@ -175,7 +175,7 @@
             "track": "robotics",
             "description": "Robotics — Coursera — 45 min",
             "planned_minutes": 45,
-            "issue_state": "open"
+            "issue_state": "closed"
         },
         {
             "date": "2026-12-04",
@@ -183,15 +183,7 @@
             "track": "math",
             "description": "Mathematics for ML — Coursera — 30 min",
             "planned_minutes": 30,
-            "issue_state": "open"
-        },
-        {
-            "date": "2026-12-04",
-            "issue_number": 16,
-            "track": "isaac",
-            "description": "Isaac Sim Self-Driving Car (14:30–18:30 IST) — 240 min",
-            "planned_minutes": 240,
-            "issue_state": "open"
+            "issue_state": "closed"
         }
     ],
     "daily_activity": [
@@ -217,9 +209,9 @@
             "date": "2026-12-04",
             "planned_minutes": 480,
             "actual_minutes": null,
-            "completed_tasks": 1,
-            "pending_tasks": 5,
-            "completion_percentage": 16.67,
+            "completed_tasks": 2,
+            "pending_tasks": 4,
+            "completion_percentage": 33.33,
             "commits": 0
         }
     ],
