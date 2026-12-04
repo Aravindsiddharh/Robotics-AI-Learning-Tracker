@@ -3,14 +3,14 @@
         "learning_days": 3,
         "daily_records": 3,
         "fully_completed_days": 0,
-        "completed_tasks": 5,
-        "pending_tasks": 13,
+        "completed_tasks": 6,
+        "pending_tasks": 12,
         "total_tasks": 18,
-        "completion_percentage": 27.78,
+        "completion_percentage": 33.33,
         "planned_study_hours": 24.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 0
     },
     "daily_records": [
         {
@@ -114,11 +114,11 @@
         {
             "issue_number": 16,
             "date": "2026-12-04",
-            "state": "open",
-            "completed_tasks": 1,
-            "pending_tasks": 5,
+            "state": "closed",
+            "completed_tasks": 2,
+            "pending_tasks": 4,
             "total_tasks": 6,
-            "completion_percentage": 16.67,
+            "completion_percentage": 33.33,
             "planned_minutes": 480,
             "actual_minutes": null,
             "tasks": [
@@ -148,7 +148,7 @@
                 },
                 {
                     "description": "Isaac Sim Self-Driving Car (14:30–18:30 IST) — 240 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 240,
                     "track_id": "isaac"
                 },
