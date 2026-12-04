@@ -8,6 +8,11 @@ on:
 
   workflow_dispatch:
 
+  workflow_run:
+    workflows: ["Update learning progress"]
+    types: [completed]
+    branches: [main]
+
 permissions:
   contents: write
   issues: read
@@ -20,7 +25,11 @@ jobs:
 
   analytics:
 
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
 
     runs-on: ubuntu-latest
 

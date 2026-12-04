@@ -1,0 +1,21 @@
+name: Record learning contributions
+on:
+  issues:
+    types: [edited]
+permissions:
+  contents: write
+jobs:
+  record:
+    if: github.actor == github.repository_owner && contains(github.event.issue.labels.*.name, 'daily-learning') && !contains(github.event.issue.labels.*.name, 'automation-test')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Record newly completed tasks
+        env:
+          REPO_OWNER: ${{ github.repository_owner }}
+          LEARNING_AUTHOR_NAME: ${{ vars.LEARNING_AUTHOR_NAME }}
+          LEARNING_AUTHOR_EMAIL: ${{ vars.LEARNING_AUTHOR_EMAIL }}
+        run: python3 scripts/learning_contributions.py
