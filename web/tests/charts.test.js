@@ -122,3 +122,60 @@ test("SVG chart correctly renders sample study records", () => {
     assert.ok(!result.includes("Infinity"));
 
 });
+
+
+// ==========================================================
+// THREE-SERIES STUDY CHART — V2.2.1
+// ==========================================================
+
+test("Study chart renders planned, completed and actual hours", () => {
+    const rows = [{
+        label: "Dec 01",
+        planned: 8,
+        completed: 4.25,
+        actual: 4
+    }];
+
+    const series = [
+        {key: "planned", label: "Planned"},
+        {key: "completed", label: "Completed"},
+        {key: "actual", label: "Actual"}
+    ];
+
+    const result = barChart(rows, series);
+
+    assert.equal(
+        (result.match(/<rect\b/g) || []).length,
+        3
+    );
+
+    assert.ok(result.includes("Completed 4.25"));
+    assert.ok(result.includes("var(--success)"));
+    assert.ok(result.includes("var(--warning)"));
+    assert.ok(!result.includes("NaN"));
+});
+
+test("Completed hours render without reported actual hours", () => {
+    const rows = [{
+        label: "Dec 04",
+        planned: 8,
+        completed: 0.25,
+        actual: null
+    }];
+
+    const series = [
+        {key: "planned", label: "Planned"},
+        {key: "completed", label: "Completed"},
+        {key: "actual", label: "Actual"}
+    ];
+
+    const result = barChart(rows, series);
+
+    assert.equal(
+        (result.match(/<rect\b/g) || []).length,
+        2
+    );
+
+    assert.ok(result.includes("Completed 0.25"));
+    assert.ok(!result.includes("NaN"));
+});

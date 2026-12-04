@@ -444,6 +444,7 @@ export function filterData(
         const day = daily[record.date] ||= {
             date: record.date,
             planned: 0,
+            completedMinutes: 0,
             actual: null,
             completed: 0,
             pending: 0,
@@ -483,6 +484,15 @@ export function filterData(
 
                 values.completed++;
 
+                const minutes = task.planned_minutes;
+
+                if (
+                    Number.isFinite(minutes) &&
+                    minutes >= 0
+                ) {
+                    day.completedMinutes += minutes;
+                }
+
             } else if (track !== "rest") {
 
                 backlog.push({
@@ -505,6 +515,7 @@ export function filterData(
         const day = daily[commit.date] ||= {
             date: commit.date,
             planned: null,
+            completedMinutes: null,
             actual: null,
             completed: null,
             pending: null,
@@ -537,6 +548,12 @@ export function filterData(
             ),
 
             plannedHours: planned / 60,
+
+            completedHours: Object.values(daily).reduce(
+                (sum, day) =>
+                    sum + (day.completedMinutes ?? 0),
+                0
+            ) / 60,
 
             actualHours: actual / 60,
 

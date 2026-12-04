@@ -163,9 +163,15 @@ function overview(view) {
             )}
 
             ${metric(
-                "Study hours",
-                `${s.actualHours.toFixed(1)} h`,
+                "Completed task hours",
+                `${s.completedHours.toFixed(2)} h`,
                 `${s.plannedHours.toFixed(1)} h planned`
+            )}
+
+            ${metric(
+                "Actual study hours",
+                `${s.actualHours.toFixed(1)} h`,
+                "Manually reported duration"
             )}
 
             ${metric(
@@ -209,6 +215,9 @@ function overview(view) {
         planned: day.planned == null
             ? null : day.planned / 60,
 
+        completed: day.completedMinutes == null
+            ? null : day.completedMinutes / 60,
+
         actual: day.actual == null
             ? null : day.actual / 60
     }));
@@ -224,6 +233,7 @@ function overview(view) {
             "Study performance (hours)",
             barChart(studyRows, [
                 {key: "planned", label: "Planned"},
+                {key: "completed", label: "Completed"},
                 {key: "actual", label: "Actual"}
             ])
         ) +
