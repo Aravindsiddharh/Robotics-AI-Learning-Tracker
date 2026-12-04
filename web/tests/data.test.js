@@ -501,3 +501,109 @@ test("Incomplete learning tasks appear in backlog", () => {
     );
 
 });
+
+
+// ==========================================================
+// COMPLETED TASK DURATION TESTS — V2.2.1
+// ==========================================================
+
+test("Completed hours include only checked tasks", () => {
+    const view = filterData(sampleData(), "all", TODAY);
+
+    assert.equal(view.summary.completedHours, 2.25);
+});
+
+test("Daily completed durations are calculated correctly", () => {
+    const view = filterData(sampleData(), "all", TODAY);
+
+    assert.equal(
+        view.daily.find(
+            day => day.date === "2026-12-01"
+        ).completedMinutes,
+        90
+    );
+
+    assert.equal(
+        view.daily.find(
+            day => day.date === "2026-12-02"
+        ).completedMinutes,
+        0
+    );
+
+    assert.equal(
+        view.daily.find(
+            day => day.date === "2026-12-07"
+        ).completedMinutes,
+        45
+    );
+});
+
+test("Completed hours respect the selected date range", () => {
+    const view = filterData(sampleData(), "today", TODAY);
+
+    assert.equal(view.summary.completedHours, 0.75);
+});
+
+test("Unchecking a task reduces completed hours", () => {
+    const data = sampleData();
+    const record = data.progress.daily_records[0];
+
+    record.tasks[0].completed = false;
+    record.completed_tasks = 0;
+    record.pending_tasks = 2;
+
+    const view = filterData(data, "all", TODAY);
+
+    assert.equal(view.summary.completedHours, 0.75);
+});
+
+test("Missing completed task duration is handled safely", () => {
+    const data = sampleData();
+
+    delete data.progress.daily_records[0]
+        .tasks[0].planned_minutes;
+
+    const view = filterData(data, "all", TODAY);
+
+    assert.equal(view.summary.completedHours, 0.75);
+});
+
+test("Invalid completed task durations are ignored", () => {
+    for (const invalid of [-90, NaN, Infinity, null, "90"]) {
+        const data = sampleData();
+
+        data.progress.daily_records[0]
+            .tasks[0].planned_minutes = invalid;
+
+        const view = filterData(data, "all", TODAY);
+
+        assert.equal(view.summary.completedHours, 0.75);
+    }
+});
+
+test("Completed duration remains separate from actual hours", () => {
+    const view = filterData(sampleData(), "all", TODAY);
+
+    assert.equal(view.summary.completedHours, 2.25);
+    assert.equal(view.summary.actualHours, 2.75);
+});
+
+test("Commit-only dates have no completed study duration", () => {
+    const data = sampleData();
+
+    data.commits.commits.push({
+        sha: "commit004",
+        repository: "Example",
+        track: "fleet",
+        date: "2026-12-05"
+    });
+
+    const view = filterData(data, "all", TODAY);
+
+    const day = view.daily.find(
+        item => item.date === "2026-12-05"
+    );
+
+    assert.equal(day.completedMinutes, null);
+    assert.equal(view.summary.completedHours, 2.25);
+});
