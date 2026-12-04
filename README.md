@@ -19,15 +19,15 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 | Metric | Value |
 |---|---|
-| Task completion | █░░░░░░░░░ 16.7% |
-| Completed tasks | 3 |
-| Pending tasks | 15 |
+| Task completion | ██░░░░░░░░ 27.8% |
+| Completed tasks | 5 |
+| Pending tasks | 13 |
 | Planned study hours | 24.00 h |
 | Reported study hours | 0.00 h |
 | Schedule adherence | N/A |
-| Learning consistency | 66.7% |
-| Current learning streak | 1 days |
-| Longest learning streak | 1 days |
+| Learning consistency | 100.0% |
+| Current learning streak | 3 days |
+| Longest learning streak | 3 days |
 | Technical commits | 0 |
 | Active development days | 0 |
 
@@ -39,8 +39,8 @@ An automated personal learning management system for Robotics, Artificial Intell
 | Machine Learning | Active | 60 min | 0/3 | ░░░░░░░░░░ 0.0% |
 | Robotics — Coursera | Active | 45 min | 0/3 | ░░░░░░░░░░ 0.0% |
 | Mathematics for ML — Coursera | Active | 30 min | 0/3 | ░░░░░░░░░░ 0.0% |
-| Isaac Sim Self-Driving Car | Active | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 1/3 | ███░░░░░░░ 33.3% |
-| GitHub documentation | Active | 15 min | 2/3 | ██████░░░░ 66.7% |
+| Isaac Sim Self-Driving Car | Active | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 2/3 | ██████░░░░ 66.7% |
+| GitHub documentation | Active | 15 min | 3/3 | ██████████ 100.0% |
 | Deep Learning | Blocked | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | Self-Driving Cars Specialization — Coursera | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | OpenCV and Computer Vision | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
@@ -64,7 +64,7 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 ### Pending Learning Tasks
 
-**Total pending activities:** 15
+**Total pending activities:** 13
 
 | Date | Track | Learning issue |
 |---|---|---|
@@ -76,17 +76,17 @@ An automated personal learning management system for Robotics, Artificial Intell
 | 2026-12-03 | ml | [#15](../../issues/15) |
 | 2026-12-03 | robotics | [#15](../../issues/15) |
 | 2026-12-03 | math | [#15](../../issues/15) |
-| 2026-12-03 | isaac | [#15](../../issues/15) |
-| 2026-12-03 | git | [#15](../../issues/15) |
+| 2026-12-04 | fleet | [#16](../../issues/16) |
+| 2026-12-04 | ml | [#16](../../issues/16) |
 
-Showing 10 of 15 pending activities.
+Showing 10 of 13 pending activities.
 
 ### Recent Learning Activity
 
 | Date | Planned minutes | Actual minutes | Completed | Commits |
 |---|---:|---:|---:|---:|
 | 2026-12-04 | 480 | N/A | 1 | 0 |
-| 2026-12-03 | 480 | N/A | 0 | 0 |
+| 2026-12-03 | 480 | N/A | 2 | 0 |
 | 2026-12-01 | 480 | N/A | 2 | 0 |
 
 ### Data Quality
