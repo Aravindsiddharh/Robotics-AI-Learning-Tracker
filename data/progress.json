@@ -3,14 +3,14 @@
         "learning_days": 3,
         "daily_records": 3,
         "fully_completed_days": 0,
-        "completed_tasks": 2,
-        "pending_tasks": 16,
+        "completed_tasks": 3,
+        "pending_tasks": 15,
         "total_tasks": 18,
-        "completion_percentage": 11.11,
+        "completion_percentage": 16.67,
         "planned_study_hours": 24.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 0
+        "open_issues": 1
     },
     "daily_records": [
         {
@@ -114,11 +114,11 @@
         {
             "issue_number": 16,
             "date": "2026-12-04",
-            "state": "closed",
-            "completed_tasks": 0,
-            "pending_tasks": 6,
+            "state": "open",
+            "completed_tasks": 1,
+            "pending_tasks": 5,
             "total_tasks": 6,
-            "completion_percentage": 0.0,
+            "completion_percentage": 16.67,
             "planned_minutes": 480,
             "actual_minutes": null,
             "tasks": [
@@ -154,7 +154,7 @@
                 },
                 {
                     "description": "GitHub documentation — 15 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 15,
                     "track_id": "git"
                 }
