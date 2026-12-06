@@ -19,15 +19,15 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 | Metric | Value |
 |---|---|
-| Task completion | ██░░░░░░░░ 25.0% |
-| Completed tasks | 6 |
-| Pending tasks | 18 |
+| Task completion | ███░░░░░░░ 36.0% |
+| Completed tasks | 9 |
+| Pending tasks | 16 |
 | Planned study hours | 28.00 h |
 | Reported study hours | 0.00 h |
 | Schedule adherence | N/A |
-| Learning consistency | 75.0% |
-| Current learning streak | 0 days |
-| Longest learning streak | 3 days |
+| Learning consistency | 100.0% |
+| Current learning streak | 4 days |
+| Longest learning streak | 4 days |
 | Technical commits | 0 |
 | Active development days | 0 |
 
@@ -40,7 +40,7 @@ An automated personal learning management system for Robotics, Artificial Intell
 | Robotics — Coursera | Active | 45 min | 0/4 | ░░░░░░░░░░ 0.0% |
 | Mathematics for ML — Coursera | Active | 30 min | 0/4 | ░░░░░░░░░░ 0.0% |
 | Isaac Sim Self-Driving Car | Active | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 3/3 | ██████████ 100.0% |
-| GitHub documentation | Active | 15 min | 3/4 | ███████░░░ 75.0% |
+| GitHub documentation | Active | 15 min | 4/4 | ██████████ 100.0% |
 | Deep Learning | Blocked | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | Self-Driving Cars Specialization — Coursera | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | OpenCV and Computer Vision | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
@@ -64,7 +64,7 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 ### Pending Learning Tasks
 
-**Total pending activities:** 18
+**Total pending activities:** 16
 
 | Date | Track | Learning issue |
 |---|---|---|
@@ -79,13 +79,14 @@ An automated personal learning management system for Robotics, Artificial Intell
 | 2026-12-04 | fleet | [#16](../../issues/16) |
 | 2026-12-04 | ml | [#16](../../issues/16) |
 
-Showing 10 of 18 pending activities.
+Showing 10 of 16 pending activities.
 
 ### Recent Learning Activity
 
 | Date | Planned minutes | Actual minutes | Completed | Commits |
 |---|---:|---:|---:|---:|
-| 2026-12-05 | 240 | N/A | 0 | 0 |
+| 2026-12-06 | 0 | N/A | 1 | 0 |
+| 2026-12-05 | 240 | N/A | 2 | 0 |
 | 2026-12-04 | 480 | N/A | 2 | 0 |
 | 2026-12-03 | 480 | N/A | 2 | 0 |
 | 2026-12-01 | 480 | N/A | 2 | 0 |
