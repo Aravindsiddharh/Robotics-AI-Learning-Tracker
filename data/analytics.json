@@ -1,70 +1,70 @@
 {
     "as_of_date": "2026-12-07",
     "learning": {
-        "learning_days": 4,
-        "daily_records": 5,
+        "learning_days": 5,
+        "daily_records": 6,
         "fully_completed_days": 1,
-        "completed_tasks": 9,
-        "pending_tasks": 16,
-        "total_tasks": 25,
-        "completion_percentage": 36.0,
-        "planned_study_hours": 28.0,
+        "completed_tasks": 11,
+        "pending_tasks": 20,
+        "total_tasks": 31,
+        "completion_percentage": 35.48,
+        "planned_study_hours": 36.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
         "open_issues": 0
     },
     "consistency": {
-        "scheduled_learning_days": 4,
-        "active_scheduled_days": 4,
+        "scheduled_learning_days": 5,
+        "active_scheduled_days": 5,
         "inactive_scheduled_days": 0,
         "consistency_percentage": 100.0,
-        "current_streak": 4,
-        "longest_streak": 4
+        "current_streak": 5,
+        "longest_streak": 5
     },
     "time_management": {
-        "planned_minutes": 1680,
+        "planned_minutes": 2160,
         "reported_actual_minutes": 0,
-        "planned_hours": 28.0,
+        "planned_hours": 36.0,
         "actual_hours": 0.0,
         "schedule_adherence_percentage": null,
         "days_with_reported_hours": 0,
-        "scheduled_days_missing_hours": 4,
+        "scheduled_days_missing_hours": 5,
         "reporting_coverage_percentage": 0.0
     },
     "learning_tracks": {
         "fleet": {
-            "total_tasks": 4,
+            "total_tasks": 5,
             "completed_tasks": 0,
-            "pending_tasks": 4,
-            "planned_minutes": 360,
+            "pending_tasks": 5,
+            "planned_minutes": 450,
             "completion_percentage": 0.0
         },
         "git": {
-            "total_tasks": 4,
-            "completed_tasks": 4,
+            "total_tasks": 5,
+            "completed_tasks": 5,
             "pending_tasks": 0,
-            "planned_minutes": 60,
+            "planned_minutes": 75,
             "completion_percentage": 100.0
         },
         "isaac": {
-            "total_tasks": 3,
-            "completed_tasks": 3,
+            "total_tasks": 4,
+            "completed_tasks": 4,
             "pending_tasks": 0,
-            "planned_minutes": 720,
+            "planned_minutes": 960,
             "completion_percentage": 100.0
         },
         "math": {
-            "total_tasks": 4,
+            "total_tasks": 5,
             "completed_tasks": 0,
-            "pending_tasks": 4,
-            "planned_minutes": 120,
+            "pending_tasks": 5,
+            "planned_minutes": 150,
             "completion_percentage": 0.0
         },
         "ml": {
-            "total_tasks": 4,
+            "total_tasks": 5,
             "completed_tasks": 0,
-            "pending_tasks": 4,
-            "planned_minutes": 240,
+            "pending_tasks": 5,
+            "planned_minutes": 300,
             "completion_percentage": 0.0
         },
         "rest": {
@@ -82,10 +82,10 @@
             "completion_percentage": 100.0
         },
         "robotics": {
-            "total_tasks": 4,
+            "total_tasks": 5,
             "completed_tasks": 0,
-            "pending_tasks": 4,
-            "planned_minutes": 180,
+            "pending_tasks": 5,
+            "planned_minutes": 225,
             "completion_percentage": 0.0
         }
     },
@@ -230,6 +230,38 @@
             "description": "Mathematics for ML — Coursera — 30 min",
             "planned_minutes": 30,
             "issue_state": "closed"
+        },
+        {
+            "date": "2026-12-07",
+            "issue_number": 22,
+            "track": "fleet",
+            "description": "Multi-robot fleet — Jazzy migration — 90 min",
+            "planned_minutes": 90,
+            "issue_state": "closed"
+        },
+        {
+            "date": "2026-12-07",
+            "issue_number": 22,
+            "track": "ml",
+            "description": "Machine Learning — 60 min",
+            "planned_minutes": 60,
+            "issue_state": "closed"
+        },
+        {
+            "date": "2026-12-07",
+            "issue_number": 22,
+            "track": "robotics",
+            "description": "Robotics — Coursera — 45 min",
+            "planned_minutes": 45,
+            "issue_state": "closed"
+        },
+        {
+            "date": "2026-12-07",
+            "issue_number": 22,
+            "track": "math",
+            "description": "Mathematics for ML — Coursera — 30 min",
+            "planned_minutes": 30,
+            "issue_state": "closed"
         }
     ],
     "daily_activity": [
@@ -276,6 +308,15 @@
             "completed_tasks": 1,
             "pending_tasks": 0,
             "completion_percentage": 100.0,
+            "commits": 0
+        },
+        {
+            "date": "2026-12-07",
+            "planned_minutes": 480,
+            "actual_minutes": null,
+            "completed_tasks": 2,
+            "pending_tasks": 4,
+            "completion_percentage": 33.33,
             "commits": 0
         }
     ],
