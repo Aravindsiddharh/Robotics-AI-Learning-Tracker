@@ -1,70 +1,70 @@
 {
-    "as_of_date": "2026-12-10",
+    "as_of_date": "2026-12-11",
     "learning": {
-        "learning_days": 7,
-        "daily_records": 8,
+        "learning_days": 8,
+        "daily_records": 9,
         "fully_completed_days": 1,
         "completed_tasks": 14,
-        "pending_tasks": 29,
-        "total_tasks": 43,
-        "completion_percentage": 32.56,
-        "planned_study_hours": 52.0,
+        "pending_tasks": 35,
+        "total_tasks": 49,
+        "completion_percentage": 28.57,
+        "planned_study_hours": 60.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 2
     },
     "consistency": {
-        "scheduled_learning_days": 7,
+        "scheduled_learning_days": 8,
         "active_scheduled_days": 6,
-        "inactive_scheduled_days": 1,
-        "consistency_percentage": 85.71,
+        "inactive_scheduled_days": 2,
+        "consistency_percentage": 75.0,
         "current_streak": 0,
         "longest_streak": 6
     },
     "time_management": {
-        "planned_minutes": 3120,
+        "planned_minutes": 3600,
         "reported_actual_minutes": 0,
-        "planned_hours": 52.0,
+        "planned_hours": 60.0,
         "actual_hours": 0.0,
         "schedule_adherence_percentage": null,
         "days_with_reported_hours": 0,
-        "scheduled_days_missing_hours": 7,
+        "scheduled_days_missing_hours": 8,
         "reporting_coverage_percentage": 0.0
     },
     "learning_tracks": {
         "fleet": {
-            "total_tasks": 7,
+            "total_tasks": 8,
             "completed_tasks": 1,
-            "pending_tasks": 6,
-            "planned_minutes": 630,
-            "completion_percentage": 14.29
+            "pending_tasks": 7,
+            "planned_minutes": 720,
+            "completion_percentage": 12.5
         },
         "git": {
-            "total_tasks": 7,
+            "total_tasks": 8,
             "completed_tasks": 6,
-            "pending_tasks": 1,
-            "planned_minutes": 105,
-            "completion_percentage": 85.71
+            "pending_tasks": 2,
+            "planned_minutes": 120,
+            "completion_percentage": 75.0
         },
         "isaac": {
-            "total_tasks": 6,
+            "total_tasks": 7,
             "completed_tasks": 5,
-            "pending_tasks": 1,
-            "planned_minutes": 1440,
-            "completion_percentage": 83.33
+            "pending_tasks": 2,
+            "planned_minutes": 1680,
+            "completion_percentage": 71.43
         },
         "math": {
-            "total_tasks": 7,
+            "total_tasks": 8,
             "completed_tasks": 0,
-            "pending_tasks": 7,
-            "planned_minutes": 210,
+            "pending_tasks": 8,
+            "planned_minutes": 240,
             "completion_percentage": 0.0
         },
         "ml": {
-            "total_tasks": 7,
+            "total_tasks": 8,
             "completed_tasks": 0,
-            "pending_tasks": 7,
-            "planned_minutes": 420,
+            "pending_tasks": 8,
+            "planned_minutes": 480,
             "completion_percentage": 0.0
         },
         "rest": {
@@ -82,25 +82,35 @@
             "completion_percentage": 100.0
         },
         "robotics": {
-            "total_tasks": 7,
+            "total_tasks": 8,
             "completed_tasks": 0,
-            "pending_tasks": 7,
-            "planned_minutes": 315,
+            "pending_tasks": 8,
+            "planned_minutes": 360,
             "completion_percentage": 0.0
         }
     },
     "technical_development": {
-        "total_commits": 0,
-        "active_repositories": 0,
-        "active_development_days": 0,
+        "total_commits": 1,
+        "active_repositories": 1,
+        "active_development_days": 1,
         "commits_today": 0,
-        "commits_this_week": 0,
-        "commits_this_month": 0,
-        "by_repository": {},
-        "by_track": {},
-        "by_day": {},
-        "by_week": {},
-        "by_month": {}
+        "commits_this_week": 1,
+        "commits_this_month": 1,
+        "by_repository": {
+            "isaac-sim-Self-Driving-Car-pkg": 1
+        },
+        "by_track": {
+            "isaac": 1
+        },
+        "by_day": {
+            "2026-12-10": 1
+        },
+        "by_week": {
+            "2026-W50": 1
+        },
+        "by_month": {
+            "2026-12": 1
+        }
     },
     "backlog": [
         {
@@ -334,6 +344,54 @@
             "description": "GitHub documentation — 15 min",
             "planned_minutes": 15,
             "issue_state": "open"
+        },
+        {
+            "date": "2026-12-10",
+            "issue_number": 25,
+            "track": "fleet",
+            "description": "Multi-robot fleet — Jazzy migration — 90 min",
+            "planned_minutes": 90,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-10",
+            "issue_number": 25,
+            "track": "ml",
+            "description": "Machine Learning — 60 min",
+            "planned_minutes": 60,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-10",
+            "issue_number": 25,
+            "track": "robotics",
+            "description": "Robotics — Coursera — 45 min",
+            "planned_minutes": 45,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-10",
+            "issue_number": 25,
+            "track": "math",
+            "description": "Mathematics for ML — Coursera — 30 min",
+            "planned_minutes": 30,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-10",
+            "issue_number": 25,
+            "track": "isaac",
+            "description": "Isaac Sim Self-Driving Car (14:30–18:30 IST) — 240 min",
+            "planned_minutes": 240,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-10",
+            "issue_number": 25,
+            "track": "git",
+            "description": "GitHub documentation — 15 min",
+            "planned_minutes": 15,
+            "issue_state": "open"
         }
     ],
     "daily_activity": [
@@ -408,6 +466,15 @@
             "pending_tasks": 6,
             "completion_percentage": 0.0,
             "commits": 0
+        },
+        {
+            "date": "2026-12-10",
+            "planned_minutes": 480,
+            "actual_minutes": null,
+            "completed_tasks": 0,
+            "pending_tasks": 6,
+            "completion_percentage": 0.0,
+            "commits": 1
         }
     ],
     "data_quality": {
