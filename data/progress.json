@@ -3,14 +3,14 @@
         "learning_days": 9,
         "daily_records": 10,
         "fully_completed_days": 1,
-        "completed_tasks": 18,
-        "pending_tasks": 37,
+        "completed_tasks": 21,
+        "pending_tasks": 34,
         "total_tasks": 55,
-        "completion_percentage": 32.73,
+        "completion_percentage": 38.18,
         "planned_study_hours": 68.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 0
     },
     "daily_records": [
         {
@@ -329,11 +329,11 @@
         {
             "issue_number": 24,
             "date": "2026-12-09",
-            "state": "open",
-            "completed_tasks": 0,
-            "pending_tasks": 6,
+            "state": "closed",
+            "completed_tasks": 3,
+            "pending_tasks": 3,
             "total_tasks": 6,
-            "completion_percentage": 0.0,
+            "completion_percentage": 50.0,
             "planned_minutes": 480,
             "actual_minutes": null,
             "tasks": [
@@ -351,7 +351,7 @@
                 },
                 {
                     "description": "Robotics — Coursera — 45 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 45,
                     "track_id": "robotics"
                 },
@@ -363,13 +363,13 @@
                 },
                 {
                     "description": "Isaac Sim Self-Driving Car (14:30–18:30 IST) — 240 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 240,
                     "track_id": "isaac"
                 },
                 {
                     "description": "GitHub documentation — 15 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 15,
                     "track_id": "git"
                 }
