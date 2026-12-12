@@ -1,16 +1,16 @@
 {
     "summary": {
-        "learning_days": 8,
-        "daily_records": 9,
+        "learning_days": 9,
+        "daily_records": 10,
         "fully_completed_days": 1,
         "completed_tasks": 14,
-        "pending_tasks": 35,
-        "total_tasks": 49,
-        "completion_percentage": 28.57,
-        "planned_study_hours": 60.0,
+        "pending_tasks": 41,
+        "total_tasks": 55,
+        "completion_percentage": 25.45,
+        "planned_study_hours": 68.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 2
+        "open_issues": 3
     },
     "daily_records": [
         {
@@ -378,6 +378,55 @@
         {
             "issue_number": 25,
             "date": "2026-12-10",
+            "state": "open",
+            "completed_tasks": 0,
+            "pending_tasks": 6,
+            "total_tasks": 6,
+            "completion_percentage": 0.0,
+            "planned_minutes": 480,
+            "actual_minutes": null,
+            "tasks": [
+                {
+                    "description": "Multi-robot fleet — Jazzy migration — 90 min",
+                    "completed": false,
+                    "planned_minutes": 90,
+                    "track_id": "fleet"
+                },
+                {
+                    "description": "Machine Learning — 60 min",
+                    "completed": false,
+                    "planned_minutes": 60,
+                    "track_id": "ml"
+                },
+                {
+                    "description": "Robotics — Coursera — 45 min",
+                    "completed": false,
+                    "planned_minutes": 45,
+                    "track_id": "robotics"
+                },
+                {
+                    "description": "Mathematics for ML — Coursera — 30 min",
+                    "completed": false,
+                    "planned_minutes": 30,
+                    "track_id": "math"
+                },
+                {
+                    "description": "Isaac Sim Self-Driving Car (14:30–18:30 IST) — 240 min",
+                    "completed": false,
+                    "planned_minutes": 240,
+                    "track_id": "isaac"
+                },
+                {
+                    "description": "GitHub documentation — 15 min",
+                    "completed": false,
+                    "planned_minutes": 15,
+                    "track_id": "git"
+                }
+            ]
+        },
+        {
+            "issue_number": 26,
+            "date": "2026-12-11",
             "state": "open",
             "completed_tasks": 0,
             "pending_tasks": 6,
