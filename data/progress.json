@@ -3,14 +3,14 @@
         "learning_days": 10,
         "daily_records": 11,
         "fully_completed_days": 1,
-        "completed_tasks": 21,
-        "pending_tasks": 40,
+        "completed_tasks": 25,
+        "pending_tasks": 36,
         "total_tasks": 61,
-        "completion_percentage": 34.43,
+        "completion_percentage": 40.98,
         "planned_study_hours": 72.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 0
     },
     "daily_records": [
         {
@@ -476,23 +476,23 @@
         {
             "issue_number": 27,
             "date": "2026-12-12",
-            "state": "open",
-            "completed_tasks": 0,
-            "pending_tasks": 6,
+            "state": "closed",
+            "completed_tasks": 4,
+            "pending_tasks": 2,
             "total_tasks": 6,
-            "completion_percentage": 0.0,
+            "completion_percentage": 66.67,
             "planned_minutes": 240,
             "actual_minutes": null,
             "tasks": [
                 {
                     "description": "Multi-robot fleet — Jazzy migration — 90 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 90,
                     "track_id": "fleet"
                 },
                 {
                     "description": "Machine Learning — 60 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 60,
                     "track_id": "ml"
                 },
@@ -510,13 +510,13 @@
                 },
                 {
                     "description": "GitHub documentation — 15 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 15,
                     "track_id": "git"
                 },
                 {
                     "description": "Weekly review: progress, blockers and next targets",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": null,
                     "track_id": null
                 }
