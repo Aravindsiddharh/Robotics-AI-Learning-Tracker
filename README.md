@@ -13,15 +13,15 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 **Learning plan is in progress.**
 
-**Analytics as of:** 13 December 2026
+**Analytics as of:** 14 December 2026
 
 ### Overall Performance
 
 | Metric | Value |
 |---|---|
-| Task completion | ████░░░░░░ 41.0% |
+| Task completion | ████░░░░░░ 40.3% |
 | Completed tasks | 25 |
-| Pending tasks | 36 |
+| Pending tasks | 37 |
 | Planned study hours | 72.00 h |
 | Reported study hours | 0.00 h |
 | Schedule adherence | N/A |
@@ -39,7 +39,7 @@ An automated personal learning management system for Robotics, Artificial Intell
 | Machine Learning | Active | 60 min | 1/10 | █░░░░░░░░░ 10.0% |
 | Robotics — Coursera | Active | 45 min | 1/10 | █░░░░░░░░░ 10.0% |
 | Mathematics for ML — Coursera | Active | 30 min | 0/10 | ░░░░░░░░░░ 0.0% |
-| Isaac Sim Self-Driving Car | Active | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 8/8 | ██████████ 100.0% |
+| Isaac Sim Self-Driving Car | Schedule ended | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 8/8 | ██████████ 100.0% |
 | GitHub documentation | Active | 15 min | 10/10 | ██████████ 100.0% |
 | Deep Learning | Blocked | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | Self-Driving Cars Specialization — Coursera | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
@@ -58,7 +58,7 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 **Commits today:** 0
 
-**Commits this week:** 1
+**Commits this week:** 0
 
 **Commits this month:** 1
 
@@ -85,13 +85,13 @@ Showing 10 of 36 pending activities.
 
 | Date | Planned minutes | Actual minutes | Completed | Commits |
 |---|---:|---:|---:|---:|
+| 2026-12-13 | 0 | N/A | 0 | 0 |
 | 2026-12-12 | 240 | N/A | 4 | 0 |
 | 2026-12-11 | 480 | N/A | 2 | 0 |
 | 2026-12-10 | 480 | N/A | 2 | 1 |
 | 2026-12-09 | 480 | N/A | 3 | 0 |
 | 2026-12-08 | 480 | N/A | 3 | 0 |
 | 2026-12-07 | 480 | N/A | 2 | 0 |
-| 2026-12-06 | 0 | N/A | 1 | 0 |
 
 ### Data Quality
 

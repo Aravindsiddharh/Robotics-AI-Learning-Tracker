@@ -1,17 +1,17 @@
 {
-    "as_of_date": "2026-12-13",
+    "as_of_date": "2026-12-14",
     "learning": {
         "learning_days": 10,
-        "daily_records": 11,
+        "daily_records": 12,
         "fully_completed_days": 1,
         "completed_tasks": 25,
-        "pending_tasks": 36,
-        "total_tasks": 61,
-        "completion_percentage": 40.98,
+        "pending_tasks": 37,
+        "total_tasks": 62,
+        "completion_percentage": 40.32,
         "planned_study_hours": 72.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 0
+        "open_issues": 1
     },
     "consistency": {
         "scheduled_learning_days": 10,
@@ -68,11 +68,11 @@
             "completion_percentage": 10.0
         },
         "rest": {
-            "total_tasks": 1,
+            "total_tasks": 2,
             "completed_tasks": 1,
-            "pending_tasks": 0,
+            "pending_tasks": 1,
             "planned_minutes": 0,
-            "completion_percentage": 100.0
+            "completion_percentage": 50.0
         },
         "review": {
             "total_tasks": 2,
@@ -94,7 +94,7 @@
         "active_repositories": 1,
         "active_development_days": 1,
         "commits_today": 0,
-        "commits_this_week": 1,
+        "commits_this_week": 0,
         "commits_this_month": 1,
         "by_repository": {
             "isaac-sim-Self-Driving-Car-pkg": 1
@@ -500,6 +500,15 @@
             "completed_tasks": 4,
             "pending_tasks": 2,
             "completion_percentage": 66.67,
+            "commits": 0
+        },
+        {
+            "date": "2026-12-13",
+            "planned_minutes": 0,
+            "actual_minutes": null,
+            "completed_tasks": 0,
+            "pending_tasks": 1,
+            "completion_percentage": 0.0,
             "commits": 0
         }
     ],
