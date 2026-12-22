@@ -13,19 +13,19 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 **Learning plan is in progress.**
 
-**Analytics as of:** 22 December 2026
+**Analytics as of:** 23 December 2026
 
 ### Overall Performance
 
 | Metric | Value |
 |---|---|
-| Task completion | ████░░░░░░ 43.6% |
+| Task completion | ████░░░░░░ 41.4% |
 | Completed tasks | 41 |
-| Pending tasks | 53 |
-| Planned study hours | 96.00 h |
+| Pending tasks | 58 |
+| Planned study hours | 100.00 h |
 | Reported study hours | 0.00 h |
 | Schedule adherence | N/A |
-| Learning consistency | 81.2% |
+| Learning consistency | 76.5% |
 | Current learning streak | 0 days |
 | Longest learning streak | 11 days |
 | Technical commits | 1 |
@@ -35,12 +35,12 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 | Learning track | Status | Study target | Completed | Progress |
 |---|---|---|---:|---|
-| Multi-robot fleet — Jazzy migration | Active | 90 min | 5/16 | ███░░░░░░░ 31.2% |
-| Machine Learning | Active | 60 min | 4/16 | ██░░░░░░░░ 25.0% |
-| Robotics — Coursera | Active | 45 min | 4/16 | ██░░░░░░░░ 25.0% |
-| Mathematics for ML — Coursera | Active | 30 min | 3/16 | █░░░░░░░░░ 18.8% |
+| Multi-robot fleet — Jazzy migration | Active | 90 min | 5/17 | ██░░░░░░░░ 29.4% |
+| Machine Learning | Active | 60 min | 4/17 | ██░░░░░░░░ 23.5% |
+| Robotics — Coursera | Active | 45 min | 4/17 | ██░░░░░░░░ 23.5% |
+| Mathematics for ML — Coursera | Active | 30 min | 3/17 | █░░░░░░░░░ 17.6% |
 | Isaac Sim Self-Driving Car | Schedule ended | 240 min; Mon, Tue, Wed, Thu, Fri; 14:30–18:30 IST | 8/8 | ██████████ 100.0% |
-| GitHub documentation | Active | 15 min | 13/16 | ████████░░ 81.2% |
+| GitHub documentation | Active | 15 min | 13/17 | ███████░░░ 76.5% |
 | Deep Learning | Blocked | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | Self-Driving Cars Specialization — Coursera | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
 | OpenCV and Computer Vision | Backlog | 60 min | 0/0 | ░░░░░░░░░░ N/A |
@@ -64,7 +64,7 @@ An automated personal learning management system for Robotics, Artificial Intell
 
 ### Pending Learning Tasks
 
-**Total pending activities:** 52
+**Total pending activities:** 57
 
 | Date | Track | Learning issue |
 |---|---|---|
@@ -79,25 +79,25 @@ An automated personal learning management system for Robotics, Artificial Intell
 | 2026-12-04 | fleet | [#16](../../issues/16) |
 | 2026-12-04 | ml | [#16](../../issues/16) |
 
-Showing 10 of 52 pending activities.
+Showing 10 of 57 pending activities.
 
 ### Recent Learning Activity
 
 | Date | Planned minutes | Actual minutes | Completed | Commits |
 |---|---:|---:|---:|---:|
+| 2026-12-22 | 240 | N/A | 0 | 0 |
 | 2026-12-21 | 240 | N/A | 0 | 0 |
 | 2026-12-20 | 0 | N/A | 0 | 0 |
 | 2026-12-19 | 240 | N/A | 0 | 0 |
 | 2026-12-18 | 240 | N/A | 5 | 0 |
 | 2026-12-17 | 240 | N/A | 5 | 0 |
 | 2026-12-16 | 240 | N/A | 0 | 0 |
-| 2026-12-14 | 240 | N/A | 5 | 0 |
 
 ### Data Quality
 
 | Metric | Value |
 |---|---:|
-| Scheduled days missing study hours | 16 |
+| Scheduled days missing study hours | 17 |
 | Daily records without task details | 0 |
 | Reporting coverage | 0.0% |
 
