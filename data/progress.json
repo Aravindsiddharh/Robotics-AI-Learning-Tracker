@@ -1,16 +1,16 @@
 {
     "summary": {
-        "learning_days": 17,
-        "daily_records": 20,
+        "learning_days": 18,
+        "daily_records": 21,
         "fully_completed_days": 5,
         "completed_tasks": 41,
-        "pending_tasks": 58,
-        "total_tasks": 99,
-        "completion_percentage": 41.41,
-        "planned_study_hours": 100.0,
+        "pending_tasks": 63,
+        "total_tasks": 104,
+        "completion_percentage": 39.42,
+        "planned_study_hours": 104.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 4
+        "open_issues": 5
     },
     "daily_records": [
         {
@@ -827,6 +827,49 @@
         {
             "issue_number": 36,
             "date": "2026-12-22",
+            "state": "open",
+            "completed_tasks": 0,
+            "pending_tasks": 5,
+            "total_tasks": 5,
+            "completion_percentage": 0.0,
+            "planned_minutes": 240,
+            "actual_minutes": null,
+            "tasks": [
+                {
+                    "description": "Multi-robot fleet — Jazzy migration — 90 min",
+                    "completed": false,
+                    "planned_minutes": 90,
+                    "track_id": "fleet"
+                },
+                {
+                    "description": "Machine Learning — 60 min",
+                    "completed": false,
+                    "planned_minutes": 60,
+                    "track_id": "ml"
+                },
+                {
+                    "description": "Robotics — Coursera — 45 min",
+                    "completed": false,
+                    "planned_minutes": 45,
+                    "track_id": "robotics"
+                },
+                {
+                    "description": "Mathematics for ML — Coursera — 30 min",
+                    "completed": false,
+                    "planned_minutes": 30,
+                    "track_id": "math"
+                },
+                {
+                    "description": "GitHub documentation — 15 min",
+                    "completed": false,
+                    "planned_minutes": 15,
+                    "track_id": "git"
+                }
+            ]
+        },
+        {
+            "issue_number": 37,
+            "date": "2026-12-23",
             "state": "open",
             "completed_tasks": 0,
             "pending_tasks": 5,
