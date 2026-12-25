@@ -2,15 +2,15 @@
     "summary": {
         "learning_days": 20,
         "daily_records": 23,
-        "fully_completed_days": 5,
-        "completed_tasks": 42,
-        "pending_tasks": 72,
+        "fully_completed_days": 6,
+        "completed_tasks": 46,
+        "pending_tasks": 68,
         "total_tasks": 114,
-        "completion_percentage": 36.84,
+        "completion_percentage": 40.35,
         "planned_study_hours": 112.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 0
     },
     "daily_records": [
         {
@@ -956,35 +956,35 @@
         {
             "issue_number": 39,
             "date": "2026-12-25",
-            "state": "open",
-            "completed_tasks": 1,
-            "pending_tasks": 4,
+            "state": "closed",
+            "completed_tasks": 5,
+            "pending_tasks": 0,
             "total_tasks": 5,
-            "completion_percentage": 20.0,
+            "completion_percentage": 100.0,
             "planned_minutes": 240,
             "actual_minutes": null,
             "tasks": [
                 {
                     "description": "Multi-robot fleet — Jazzy migration — 90 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 90,
                     "track_id": "fleet"
                 },
                 {
                     "description": "Machine Learning — 60 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 60,
                     "track_id": "ml"
                 },
                 {
                     "description": "Robotics — Coursera — 45 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 45,
                     "track_id": "robotics"
                 },
                 {
                     "description": "Mathematics for ML — Coursera — 30 min",
-                    "completed": false,
+                    "completed": true,
                     "planned_minutes": 30,
                     "track_id": "math"
                 },
