@@ -1,50 +1,50 @@
 {
-    "as_of_date": "2026-12-26",
+    "as_of_date": "2026-12-27",
     "learning": {
-        "learning_days": 20,
-        "daily_records": 23,
+        "learning_days": 21,
+        "daily_records": 24,
         "fully_completed_days": 6,
         "completed_tasks": 46,
-        "pending_tasks": 68,
-        "total_tasks": 114,
-        "completion_percentage": 40.35,
-        "planned_study_hours": 112.0,
+        "pending_tasks": 74,
+        "total_tasks": 120,
+        "completion_percentage": 38.33,
+        "planned_study_hours": 116.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 0
+        "open_issues": 1
     },
     "consistency": {
-        "scheduled_learning_days": 20,
+        "scheduled_learning_days": 21,
         "active_scheduled_days": 14,
-        "inactive_scheduled_days": 6,
-        "consistency_percentage": 70.0,
-        "current_streak": 1,
+        "inactive_scheduled_days": 7,
+        "consistency_percentage": 66.67,
+        "current_streak": 0,
         "longest_streak": 11
     },
     "time_management": {
-        "planned_minutes": 6720,
+        "planned_minutes": 6960,
         "reported_actual_minutes": 0,
-        "planned_hours": 112.0,
+        "planned_hours": 116.0,
         "actual_hours": 0.0,
         "schedule_adherence_percentage": null,
         "days_with_reported_hours": 0,
-        "scheduled_days_missing_hours": 20,
+        "scheduled_days_missing_hours": 21,
         "reporting_coverage_percentage": 0.0
     },
     "learning_tracks": {
         "fleet": {
-            "total_tasks": 20,
+            "total_tasks": 21,
             "completed_tasks": 6,
-            "pending_tasks": 14,
-            "planned_minutes": 1800,
-            "completion_percentage": 30.0
+            "pending_tasks": 15,
+            "planned_minutes": 1890,
+            "completion_percentage": 28.57
         },
         "git": {
-            "total_tasks": 20,
+            "total_tasks": 21,
             "completed_tasks": 14,
-            "pending_tasks": 6,
-            "planned_minutes": 300,
-            "completion_percentage": 70.0
+            "pending_tasks": 7,
+            "planned_minutes": 315,
+            "completion_percentage": 66.67
         },
         "isaac": {
             "total_tasks": 8,
@@ -54,18 +54,18 @@
             "completion_percentage": 100.0
         },
         "math": {
-            "total_tasks": 20,
+            "total_tasks": 21,
             "completed_tasks": 4,
-            "pending_tasks": 16,
-            "planned_minutes": 600,
-            "completion_percentage": 20.0
+            "pending_tasks": 17,
+            "planned_minutes": 630,
+            "completion_percentage": 19.05
         },
         "ml": {
-            "total_tasks": 20,
+            "total_tasks": 21,
             "completed_tasks": 5,
-            "pending_tasks": 15,
-            "planned_minutes": 1200,
-            "completion_percentage": 25.0
+            "pending_tasks": 16,
+            "planned_minutes": 1260,
+            "completion_percentage": 23.81
         },
         "rest": {
             "total_tasks": 3,
@@ -75,18 +75,18 @@
             "completion_percentage": 66.67
         },
         "review": {
-            "total_tasks": 3,
+            "total_tasks": 4,
             "completed_tasks": 2,
-            "pending_tasks": 1,
+            "pending_tasks": 2,
             "planned_minutes": 0,
-            "completion_percentage": 66.67
+            "completion_percentage": 50.0
         },
         "robotics": {
-            "total_tasks": 20,
+            "total_tasks": 21,
             "completed_tasks": 5,
-            "pending_tasks": 15,
-            "planned_minutes": 900,
-            "completion_percentage": 25.0
+            "pending_tasks": 16,
+            "planned_minutes": 945,
+            "completion_percentage": 23.81
         }
     },
     "technical_development": {
@@ -648,6 +648,54 @@
             "description": "GitHub documentation — 15 min",
             "planned_minutes": 15,
             "issue_state": "closed"
+        },
+        {
+            "date": "2026-12-26",
+            "issue_number": 40,
+            "track": "fleet",
+            "description": "Multi-robot fleet — Jazzy migration — 90 min",
+            "planned_minutes": 90,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-26",
+            "issue_number": 40,
+            "track": "ml",
+            "description": "Machine Learning — 60 min",
+            "planned_minutes": 60,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-26",
+            "issue_number": 40,
+            "track": "robotics",
+            "description": "Robotics — Coursera — 45 min",
+            "planned_minutes": 45,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-26",
+            "issue_number": 40,
+            "track": "math",
+            "description": "Mathematics for ML — Coursera — 30 min",
+            "planned_minutes": 30,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-26",
+            "issue_number": 40,
+            "track": "git",
+            "description": "GitHub documentation — 15 min",
+            "planned_minutes": 15,
+            "issue_state": "open"
+        },
+        {
+            "date": "2026-12-26",
+            "issue_number": 40,
+            "track": "review",
+            "description": "Weekly review: progress, blockers and next targets",
+            "planned_minutes": null,
+            "issue_state": "open"
         }
     ],
     "daily_activity": [
@@ -856,6 +904,15 @@
             "completed_tasks": 5,
             "pending_tasks": 0,
             "completion_percentage": 100.0,
+            "commits": 0
+        },
+        {
+            "date": "2026-12-26",
+            "planned_minutes": 240,
+            "actual_minutes": null,
+            "completed_tasks": 0,
+            "pending_tasks": 6,
+            "completion_percentage": 0.0,
             "commits": 0
         }
     ],
