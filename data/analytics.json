@@ -1,17 +1,17 @@
 {
-    "as_of_date": "2026-12-27",
+    "as_of_date": "2026-12-28",
     "learning": {
         "learning_days": 21,
-        "daily_records": 24,
+        "daily_records": 25,
         "fully_completed_days": 6,
         "completed_tasks": 46,
-        "pending_tasks": 74,
-        "total_tasks": 120,
-        "completion_percentage": 38.33,
+        "pending_tasks": 75,
+        "total_tasks": 121,
+        "completion_percentage": 38.02,
         "planned_study_hours": 116.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 2
     },
     "consistency": {
         "scheduled_learning_days": 21,
@@ -68,11 +68,11 @@
             "completion_percentage": 23.81
         },
         "rest": {
-            "total_tasks": 3,
+            "total_tasks": 4,
             "completed_tasks": 2,
-            "pending_tasks": 1,
+            "pending_tasks": 2,
             "planned_minutes": 0,
-            "completion_percentage": 66.67
+            "completion_percentage": 50.0
         },
         "review": {
             "total_tasks": 4,
@@ -912,6 +912,15 @@
             "actual_minutes": null,
             "completed_tasks": 0,
             "pending_tasks": 6,
+            "completion_percentage": 0.0,
+            "commits": 0
+        },
+        {
+            "date": "2026-12-27",
+            "planned_minutes": 0,
+            "actual_minutes": null,
+            "completed_tasks": 0,
+            "pending_tasks": 1,
             "completion_percentage": 0.0,
             "commits": 0
         }
