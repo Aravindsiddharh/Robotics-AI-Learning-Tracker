@@ -1,16 +1,16 @@
 {
     "summary": {
         "learning_days": 21,
-        "daily_records": 24,
+        "daily_records": 25,
         "fully_completed_days": 6,
         "completed_tasks": 46,
-        "pending_tasks": 74,
-        "total_tasks": 120,
-        "completion_percentage": 38.33,
+        "pending_tasks": 75,
+        "total_tasks": 121,
+        "completion_percentage": 38.02,
         "planned_study_hours": 116.0,
         "actual_study_hours": 0.0,
         "days_with_reported_hours": 0,
-        "open_issues": 1
+        "open_issues": 2
     },
     "daily_records": [
         {
@@ -1039,6 +1039,25 @@
                 },
                 {
                     "description": "Weekly review: progress, blockers and next targets",
+                    "completed": false,
+                    "planned_minutes": null,
+                    "track_id": null
+                }
+            ]
+        },
+        {
+            "issue_number": 41,
+            "date": "2026-12-27",
+            "state": "open",
+            "completed_tasks": 0,
+            "pending_tasks": 1,
+            "total_tasks": 1,
+            "completion_percentage": 0.0,
+            "planned_minutes": 0,
+            "actual_minutes": null,
+            "tasks": [
+                {
+                    "description": "Rest / optional revision and catch-up",
                     "completed": false,
                     "planned_minutes": null,
                     "track_id": null
